@@ -192,6 +192,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg>
       <span class="ctaText">View the 50" on your wall</span>
     </button>
+    <p class="cta-note" id="iosNote" hidden>On iPhone the flame in camera view is a still image for now. Android shows the live flame.</p>
     <p class="cta-note">Real size is locked. On iPhone, check it says 100%.</p>
 
     <div class="qr" id="qr">
@@ -229,6 +230,7 @@
 </div>
 
 <script>
+var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
 (function () {
   var mv = document.getElementById('mv');
@@ -327,7 +329,7 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
     modal.classList.remove('hidden');
     document.getElementById('gGo').focus();
   }
-  document.getElementById('gGo').addEventListener('click', function () { modal.classList.add('hidden'); if (window.restoreForAR) window.restoreForAR(); mv.activateAR(); });
+  document.getElementById('gGo').addEventListener('click', function () { modal.classList.add('hidden'); if (IS_IOS && window.restoreForAR) window.restoreForAR(); mv.activateAR(); });
   document.getElementById('gBack').addEventListener('click', function () { modal.classList.add('hidden'); });
   document.getElementById('ctaPanel').addEventListener('click', goAR);
   document.getElementById('ctaBar').addEventListener('click', goAR);
@@ -350,6 +352,7 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
   window.addEventListener('load', function () {
     [42, 60, 74, 100].forEach(function (w) { fetch('fp-' + w + '-dims.glb').catch(function () {}); });
   });
+  if (IS_IOS) document.getElementById('iosNote').hidden = false;
   render();
 })();
 </script>
