@@ -169,6 +169,8 @@ def build(width_in, height_in, dims, path, floor=None):
             quad("labM", (x0, 0.01, zf), (x0 + lh, 0.01, zf), (x0 + lh, yoff, zf), (x0, yoff, zf), (0, 0, 1))
             textures["labM"] = label_tex(f"{floor} in from floor", yoff, lh, vertical=True)
 
+    global LAST
+    LAST = (prims, textures, (W, H, D, zf, zb, t, bot, top, ox0, ox1, fh))
     blob = bytearray()
     views, acc = [], []
 
@@ -235,9 +237,11 @@ def build(width_in, height_in, dims, path, floor=None):
     return os.path.getsize(path)
 
 
-SIZES = {42: 20, 50: 21, 60: 21, 74: 21, 100: 21}
-for w, h in SIZES.items():
-    for dims in (False, True):
-        for fl in (None, 0, 12, 24, 36, 48, 60):
-            p = os.path.join(OUT, f"fp-{w}{'-dims' if dims else ''}{'' if fl is None else '-h' + str(fl)}.glb")
-            build(w, h, dims, p, fl)
+if __name__ == '__main__':
+    SIZES = {42: 20, 50: 21, 60: 21, 74: 21, 100: 21}
+    for w, h in SIZES.items():
+        for dims in (False, True):
+            for fl in (None, 0, 12, 24, 36, 48, 60):
+                p = os.path.join(OUT, f"fp-{w}{'-dims' if dims else ''}{'' if fl is None else '-h' + str(fl)}.glb")
+                build(w, h, dims, p, fl)
+    
