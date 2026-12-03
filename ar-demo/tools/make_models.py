@@ -131,12 +131,11 @@ def build(width_in, height_in, dims, path, floor=None):
     box("trim", -W / 2, W / 2, 0, 0.006, zf - 0.004, zf + 0.002)
     ox0, ox1 = -W / 2 + t, W / 2 - t
     quad("interior", (ox0, bot, zb + 0.001), (ox1, bot, zb + 0.001), (ox1, top, zb + 0.001), (ox0, top, zb + 0.001), (0, 0, 1))
-    fh = (top - bot) * 0.92
+    fh = (top - bot)
     quad("flameA", (ox0, bot, zb + 0.012), (ox1, bot, zb + 0.012), (ox1, bot + fh, zb + 0.012), (ox0, bot + fh, zb + 0.012), (0, 0, 1))
-    quad("flameB", (ox0, bot, zb + 0.045), (ox1, bot, zb + 0.045), (ox1, bot + fh * 0.75, zb + 0.045), (ox0, bot + fh * 0.75, zb + 0.045), (0, 0, 1))
     r = np.random.default_rng(11)
     n_cr = int((ox1 - ox0) / 0.012) * 2
-    for _ in range(n_cr):
+    for _ in range(0):
         cx = r.uniform(ox0 + 0.01, ox1 - 0.01)
         cz = r.uniform(zb + 0.03, zf - 0.012)
         s = r.uniform(0.006, 0.013)
@@ -148,7 +147,7 @@ def build(width_in, height_in, dims, path, floor=None):
         for a, b, c in [(0, 2, 4), (4, 2, 1), (1, 2, 5), (5, 2, 0), (4, 3, 0), (1, 3, 4), (5, 3, 1), (0, 3, 5)]:
             tri(m, V[a], V[b], V[c])
     quad("glass", (ox0, bot, zf - 0.003), (ox1, bot, zf - 0.003), (ox1, top, zf - 0.003), (ox0, top, zf - 0.003), (0, 0, 1))
-    textures = {"flameA": flame_tex(3), "flameB": flame_tex(9, height=0.45)}
+    textures = {"flameA": Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames", "f_01.jpg")).convert("RGBA")}
     if dims:
         lh = 0.13
         quad("labW", (-W / 2, H + 0.025, zf), (W / 2, H + 0.025, zf), (W / 2, H + 0.025 + lh, zf), (-W / 2, H + 0.025 + lh, zf), (0, 0, 1))

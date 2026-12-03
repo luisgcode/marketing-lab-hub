@@ -128,7 +128,7 @@
 
 <main class="layout">
   <section class="stage" aria-label="3D view">
-    <model-viewer id="mv" src="fp-50-dims.glb?v=5" alt="Wall mount electric fireplace, 3D view"
+    <model-viewer id="mv" src="fp-50-dims.glb?v=7" alt="Wall mount electric fireplace, 3D view"
       ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
       camera-controls touch-action="pan-y" environment-image="neutral" exposure="1.05"
       shadow-intensity="0.6" camera-orbit="0deg 86deg auto" min-camera-orbit="-60deg 60deg auto" max-camera-orbit="60deg 100deg auto"
@@ -231,7 +231,7 @@
 
 <script>
 var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-var FLAME_CROP = { su: 1, sv: -0.628, ou: 0, ov: 1 };
+var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
 (function () {
   var mv = document.getElementById('mv');
   var state = { w: 50, h: 21, dims: true, place: null, mount: null };
@@ -239,7 +239,7 @@ var FLAME_CROP = { su: 1, sv: -0.628, ou: 0, ov: 1 };
 
   function render() {
     var suffix = (state.place === 'floor' && state.mount !== null) ? '-h' + state.mount : '';
-    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + suffix + '.glb?v=6';
+    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + suffix + '.glb?v=7';
     mv.setAttribute('ar-placement', state.place === 'floor' ? 'floor' : 'wall');
     if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
     mv.setAttribute('ios-src', src.replace('.glb', '.usdz'));
@@ -288,7 +288,7 @@ var FLAME_CROP = { su: 1, sv: -0.628, ou: 0, ov: 1 };
   };
   mv.addEventListener('load', function () {
     try {
-      if (!videoTex) videoTex = mv.createVideoTexture('flame-xl.mp4');
+      if (!videoTex) videoTex = mv.createVideoTexture('flame-ultra.mp4');
       var mats = mv.model.materials;
       var fa = mats.find(function (m) { return m.name === 'flameA'; });
       var fb = mats.find(function (m) { return m.name === 'flameB'; });

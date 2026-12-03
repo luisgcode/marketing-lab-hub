@@ -95,7 +95,7 @@ def build_usdz(width_in, height_in, dims, floor, usdz_path):
     fp = np.array(prims["flameA"]["p"], float)
     x0, x1 = fp[:, 0].min(), fp[:, 0].max()
     y0 = fp[:, 1].min()
-    h_open = (fp[:, 1].max() - y0) / 0.92
+    h_open = (fp[:, 1].max() - y0)
     z = fp[:, 2].max()
     cx, cy = (x0 + x1) / 2, y0 + h_open / 2
     hw, hh = (x1 - x0) / 2, h_open / 2
