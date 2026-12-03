@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Find your flame · Prototype · Marketing Lab</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
+<meta property="og:title" content="Find your flame · Prototype" />
+<meta property="og:image" content="https://luisgcode.github.io/marketing-lab-hub/assets/og-image.png?v=2" />
+<style>
+  :root { --ink:#f3f3f5; --muted:#a5a5ad; --line:#2a2a30; --bg:#0c0c0e; --card:#151518; --accent:#e0262f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:1180px; margin:0 auto; padding:18px 22px 40px; min-height:100vh; display:flex; flex-direction:column; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .brand { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .tag { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:4px 10px; color:var(--muted); }
+  .dots { display:flex; gap:8px; justify-content:center; margin:22px 0 10px; }
+  .dot { width:34px; height:5px; border-radius:3px; background:var(--line); transition:background .3s; }
+  .dot.on { background:var(--accent); }
+  h1 { text-align:center; font-size:clamp(24px,3.4vw,38px); margin:6px 0 6px; }
+  .sub { text-align:center; color:var(--muted); margin:0 0 22px; font-size:15px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+  .opt { position:relative; border:2px solid transparent; border-radius:18px; overflow:hidden; background:#000; cursor:pointer; padding:0; aspect-ratio:8/3; transition:transform .2s, border-color .2s, opacity .3s; }
+  .opt:hover { transform:translateY(-2px); border-color:#ffffff55; }
+  .opt:focus-visible { outline:3px solid #6aa0ff; outline-offset:3px; }
+  .opt video { width:100%; height:100%; object-fit:cover; display:block; }
+  .opt .pick { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:rgba(0,0,0,.65); color:#fff; font:600 15px inherit; font-family:inherit; padding:9px 16px; border-radius:999px; backdrop-filter:blur(4px); }
+  .opt.chosen { border-color:var(--accent); }
+  .opt.lost { opacity:.25; transform:scale(.98); }
+  .hint { text-align:center; color:var(--muted); font-size:13px; margin-top:14px; }
+
+  .result { display:none; }
+  .result.show { display:block; animation:rise .6s ease both; }
+  .quiz.hide { display:none; }
+  @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .result.show { animation:none; } .opt { transition:none; } }
+  .hero { border-radius:22px; overflow:hidden; aspect-ratio:8/3; background:#000; box-shadow:0 30px 80px rgba(224,38,47,.18); }
+  .hero video { width:100%; height:100%; object-fit:cover; display:block; }
+  .res-head { text-align:center; margin:22px 0 8px; }
+  .res-head .eyebrow { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .res-head h2 { font-size:clamp(30px,4.6vw,52px); margin:6px 0 8px; }
+  .res-head p { color:var(--muted); max-width:620px; margin:0 auto; line-height:1.55; font-size:16px; }
+  .chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0 22px; }
+  .chip { font-size:13px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; color:var(--ink); background:var(--card); }
+  .actions { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media (max-width:760px){ .actions { grid-template-columns:1fr 1fr; } }
+  .act { display:block; text-align:center; text-decoration:none; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 10px; font-weight:600; font-size:14px; }
+  .act.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .act small { display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:3px; }
+  .act.primary small { color:#ffe1e1; }
+  .path { text-align:center; color:var(--muted); font-size:13px; margin-top:18px; }
+  .again { background:none; border:0; color:var(--ink); text-decoration:underline; font:inherit; cursor:pointer; margin-top:8px; }
+  .note { text-align:center; font-size:12px; color:var(--muted); margin-top:auto; padding-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">Marketing Lab</span><span class="tag">Prototype</span></div>
+
+  <section class="quiz" id="quiz">
+    <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <h1 id="q">Which one feels like home?</h1>
+    <p class="sub" id="qs">Round 1 of 3 · Tap the flame you like more</p>
+    <div class="pair">
+      <button class="opt" data-i="0" aria-label="Choose the left flame"><video muted loop playsinline autoplay preload="auto"></video><span class="pick">This one</span></button>
+      <button class="opt" data-i="1" aria-label="Choose the right flame"><video muted loop playsinline autoplay preload="auto"></video><span class="pick">This one</span></button>
+    </div>
+    <p class="hint">No reading needed. Just trust your eyes.</p>
+  </section>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="hero"><video id="heroV" muted loop playsinline autoplay preload="auto"></video></div>
+    <div class="res-head">
+      <div class="eyebrow">Your flame is</div>
+      <h2 id="rName">Optimyst</h2>
+      <p id="rText"></p>
+    </div>
+    <div class="chips" id="rChips"></div>
+    <div class="actions">
+      <a class="act primary" href="https://www.dimplex.com/en-us/fireplaces" target="_blank" rel="noopener" id="aModels">Explore models<small id="aModelsSub">with this flame</small></a>
+      <a class="act" href="../ar-demo/">See it on your wall<small>real size, phone camera</small></a>
+      <a class="act" id="aCompare" href="../flame-compare/">Compare it<small>side by side</small></a>
+      <a class="act" href="https://www.dimplex.com/en-us/find-a-dealer" target="_blank" rel="noopener">See it in person<small>find a dealer</small></a>
+    </div>
+    <p class="path" id="rPath"></p>
+    <p style="text-align:center"><button class="again" id="again">Play again</button></p>
+  </section>
+
+  <p class="note">Prototype for internal review. Every flame is a short loop from a real Dimplex fireplace video.</p>
+</div>
+
+<script>
+(function () {
+  var F = {
+    ignite:      { name: 'Ignite',      file: '../flames/ignite.mp4',      chips: ['Linear', 'Bright and crisp', 'Realistic logs'], text: 'You like a clean, modern look with a bright flame that fills a wide wall. Ignite gives you a crisp linear flame over glowing logs and embers.' },
+    revillusion: { name: 'Revillusion', file: '../flames/revillusion.mp4', chips: ['Traditional', '3D depth', 'Crackling sound'], text: 'You are drawn to the classic fire: stacked logs, glowing embers and the sound of crackling wood. Revillusion brings the traditional hearth, with depth that changes as you move.' },
+    optimyst:    { name: 'Optimyst',    file: '../flames/optimyst.mp4',    chips: ['Water mist', 'Real volume', 'Flame and smoke'], text: 'You want a flame you can almost touch. Optimyst lights a fine water mist from below, so the flame and the smoke have real volume.' },
+    vital:       { name: 'Vital',       file: '../flames/vital.mp4',       chips: ['Linear', 'Color modes', 'Log bed'], text: 'You like to set the mood. Vital pairs a linear flame over a log bed with color modes for every room and moment.' }
+  };
+  var ROUNDS = [
+    { q: 'Which one feels like home?', pair: ['ignite', 'revillusion'] },
+    { q: 'Which one would you watch all night?', pair: ['optimyst', 'vital'] },
+    { q: 'Final round: which one is yours?', pair: null }
+  ];
+  var winners = [], round = 0, locked = false;
+  var opts = document.querySelectorAll('.opt');
+
+  function show() {
+    var pair = ROUNDS[round].pair || winners.slice(0, 2);
+    ROUNDS[round].current = pair;
+    document.getElementById('q').textContent = ROUNDS[round].q;
+    document.getElementById('qs').textContent = 'Round ' + (round + 1) + ' of 3 · Tap the flame you like more';
+    document.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('on', i <= round); });
+    opts.forEach(function (o, i) {
+      o.classList.remove('chosen', 'lost');
+      var v = o.querySelector('video');
+      v.src = F[pair[i]].file; v.load(); v.play().catch(function () {});
+    });
+    locked = false;
+  }
+
+  opts.forEach(function (o, i) {
+    o.addEventListener('click', function () {
+      if (locked) return; locked = true;
+      var pair = ROUNDS[round].current;
+      winners.push(pair[i]);
+      o.classList.add('chosen'); opts[1 - i].classList.add('lost');
+      setTimeout(function () {
+        round++;
+        if (round < ROUNDS.length) show(); else finish();
+      }, 650);
+    });
+  });
+
+  function finish() {
+    var w = winners[2], f = F[w];
+    document.getElementById('quiz').classList.add('hide');
+    var r = document.getElementById('result'); r.classList.add('show');
+    var hv = document.getElementById('heroV'); hv.src = f.file; hv.load(); hv.play().catch(function () {});
+    document.getElementById('rName').textContent = f.name;
+    document.getElementById('rText').textContent = f.text;
+    document.getElementById('rChips').innerHTML = f.chips.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('');
+    document.getElementById('aModelsSub').textContent = 'with the ' + f.name + ' flame';
+    var other = winners[0] === w ? winners[1] : winners[0];
+    document.getElementById('rPath').textContent = 'Your picks: ' + F[winners[0]].name + ', then ' + F[winners[1]].name + ', and in the final ' + f.name + ' over ' + F[other].name + '.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('again').addEventListener('click', function () {
+    winners = []; round = 0;
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('quiz').classList.remove('hide');
+    show();
+  });
+
+  show();
+})();
+</script>
+</body>
+</html>
