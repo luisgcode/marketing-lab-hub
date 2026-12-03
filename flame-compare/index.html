@@ -21,9 +21,9 @@
   .lead { color:var(--muted); margin:0 0 18px; font-size:16px; max-width:720px; line-height:1.5; }
   .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--card); }
-  .seg button { border:0; background:none; color:var(--ink); font:600 14px/1 inherit; font-family:inherit; padding:10px 16px; cursor:pointer; }
+  .seg button { border:0; background:none; color:var(--ink); font-weight:600; font-size:14px; line-height:1.2; font-family:inherit; padding:10px 16px; cursor:pointer; }
   .seg button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
-  .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; font:600 14px/1 inherit; font-family:inherit; padding:10px 16px; cursor:pointer; }
+  .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; font-weight:600; font-size:14px; line-height:1.2; font-family:inherit; padding:10px 16px; cursor:pointer; }
   .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #6aa0ff; outline-offset:2px; }
 
@@ -32,10 +32,10 @@
   .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
   .vid { position:relative; aspect-ratio:8/3; background:#000; }
   .vid video { width:100%; height:100%; object-fit:cover; display:block; }
-  .snd { position:absolute; right:10px; bottom:10px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:999px; padding:8px 12px; font:600 13px inherit; font-family:inherit; cursor:pointer; }
+  .snd { position:absolute; right:10px; bottom:10px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:999px; padding:8px 12px; font-weight:600; font-size:13px; line-height:1.2; font-family:inherit; cursor:pointer; }
   .snd[hidden] { display:none; }
   .meta { padding:14px 16px 16px; }
-  .meta select { width:100%; font:600 16px inherit; font-family:inherit; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-bottom:10px; }
+  .meta select { width:100%; font-weight:600; font-size:16px; line-height:1.2; font-family:inherit; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-bottom:10px; }
   .meta p { margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.5; }
   .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
   .chip { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); }
@@ -51,7 +51,7 @@
   .slider .lab.l { left:10px; } .slider .lab.r { right:10px; }
   .slider input[type=range] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; }
   .slider .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 16px; }
-  .slider select { width:100%; font:600 15px inherit; font-family:inherit; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  .slider select { width:100%; font-weight:600; font-size:15px; line-height:1.2; font-family:inherit; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
   body.mode-slider .grid { display:none; } body.mode-slider .slider { display:block; }
   .note { font-size:12px; color:var(--muted); margin-top:18px; }
 </style>

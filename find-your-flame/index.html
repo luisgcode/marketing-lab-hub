@@ -27,7 +27,7 @@
   .opt:hover { transform:translateY(-2px); border-color:#ffffff55; }
   .opt:focus-visible { outline:3px solid #6aa0ff; outline-offset:3px; }
   .opt video { width:100%; height:100%; object-fit:cover; display:block; }
-  .opt .pick { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:rgba(0,0,0,.65); color:#fff; font:600 15px inherit; font-family:inherit; padding:9px 16px; border-radius:999px; backdrop-filter:blur(4px); }
+  .opt .pick { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:rgba(0,0,0,.65); color:#fff; font-weight:600; font-size:15px; line-height:1.2; font-family:inherit; padding:9px 16px; border-radius:999px; backdrop-filter:blur(4px); }
   .opt.chosen { border-color:var(--accent); }
   .opt.lost { opacity:.25; transform:scale(.98); }
   .hint { text-align:center; color:var(--muted); font-size:13px; margin-top:14px; }
@@ -61,7 +61,7 @@
   <div class="top"><span class="brand">Marketing Lab</span><span class="tag">Prototype</span></div>
 
   <section class="quiz" id="quiz">
-    <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="dots"></div>
     <h1 id="q">Which style fits your space?</h1>
     <p class="sub" id="qs"></p>
     <div class="pair">
