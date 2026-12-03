@@ -62,7 +62,7 @@
 
   <section class="quiz" id="quiz">
     <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-    <h1 id="q">Which one feels like home?</h1>
+    <h1 id="q">Which style fits your space?</h1>
     <p class="sub" id="qs">Round 1 of 3 · Tap the flame you like more</p>
     <div class="pair">
       <button class="opt" data-i="0" aria-label="Choose the left flame"><video muted loop playsinline autoplay preload="auto"></video><span class="pick">This one</span></button>
@@ -101,9 +101,9 @@
     vital:       { name: 'Vital',       file: '../flames/vital.mp4',       chips: ['Linear', 'Color modes', 'Log bed'], text: 'You like to set the mood. Vital pairs a linear flame over a log bed with color modes for every room and moment.' }
   };
   var ROUNDS = [
-    { q: 'Which one feels like home?', pair: ['ignite', 'revillusion'] },
-    { q: 'Which one would you watch all night?', pair: ['optimyst', 'vital'] },
-    { q: 'Final round: which one is yours?', pair: null }
+    { q: 'Which style fits your space?', pair: ['ignite', 'revillusion'], labels: ['Modern linear', 'Classic log fire'] },
+    { q: 'Which flame effect do you prefer?', pair: ['vital', 'optimyst'], labels: ['Light and color', 'Mist with real volume'] },
+    { q: 'Last one: which would you live with every day?', pair: null }
   ];
   var winners = [], round = 0, locked = false;
   var opts = document.querySelectorAll('.opt');
@@ -112,12 +112,13 @@
     var pair = ROUNDS[round].pair || winners.slice(0, 2);
     ROUNDS[round].current = pair;
     document.getElementById('q').textContent = ROUNDS[round].q;
-    document.getElementById('qs').textContent = 'Round ' + (round + 1) + ' of 3 · Tap the flame you like more';
+    document.getElementById('qs').textContent = 'Round ' + (round + 1) + ' of 3 · Tap the one you prefer';
     document.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('on', i <= round); });
     opts.forEach(function (o, i) {
       o.classList.remove('chosen', 'lost');
       var v = o.querySelector('video');
       v.src = F[pair[i]].file; v.load(); v.play().catch(function () {});
+      o.querySelector('.pick').textContent = ROUNDS[round].labels ? ROUNDS[round].labels[i] : F[pair[i]].name;
     });
     locked = false;
   }
