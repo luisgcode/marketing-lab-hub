@@ -128,7 +128,7 @@
 
 <main class="layout">
   <section class="stage" aria-label="3D view">
-    <model-viewer id="mv" src="fp-50-dims.glb?v=9" alt="Wall mount electric fireplace, 3D view"
+    <model-viewer id="mv" src="fp-50-dims.glb?v=10" alt="Wall mount electric fireplace, 3D view"
       ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
       camera-controls touch-action="pan-y" environment-image="neutral" exposure="1.05"
       shadow-intensity="0.6" camera-orbit="0deg 86deg auto" min-camera-orbit="-60deg 60deg auto" max-camera-orbit="60deg 100deg auto"
@@ -239,7 +239,7 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
 
   function render() {
     var suffix = (state.place === 'floor' && state.mount !== null) ? '-h' + state.mount : '';
-    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + suffix + '.glb?v=9';
+    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + suffix + '.glb?v=10';
     mv.setAttribute('ar-placement', state.place === 'floor' ? 'floor' : 'wall');
     if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
     mv.setAttribute('ios-src', src.replace('.glb', '.usdz'));
