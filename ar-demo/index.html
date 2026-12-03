@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>See it on your wall · AR demo · Marketing Lab</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2" />
+<meta property="og:title" content="See it on your wall · AR demo" />
+<meta property="og:image" content="https://luisgcode.github.io/marketing-lab-hub/assets/og-image.png?v=2" />
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#c8102e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#f5f5f7; }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px 20px 48px; }
+  .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:0 0 8px; }
+  .lead { color:var(--muted); margin:0 0 20px; max-width:640px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:1fr 300px; gap:20px; }
+  @media (max-width:860px){ .grid { grid-template-columns:1fr; } .qr-card { display:none; } }
+  model-viewer { width:100%; height:min(62vh,560px); background:radial-gradient(circle at 50% 40%,#ffffff 0%,#e9e9ee 100%); border-radius:16px; border:1px solid var(--line); --poster-color:transparent; }
+  .ar-btn { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); background:var(--accent); color:#fff; border:0; border-radius:999px; padding:14px 22px; font-size:16px; font-weight:600; box-shadow:0 6px 20px rgba(200,16,46,.35); cursor:pointer; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .card h2 { font-size:16px; margin:0 0 10px; }
+  .card p, .card li { font-size:14px; color:var(--muted); line-height:1.5; }
+  .card ol { padding-left:18px; margin:0; }
+  #qr { display:flex; justify-content:center; margin:8px 0; }
+  #qr img { width:180px; height:180px; image-rendering:pixelated; }
+  .specs { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .pill { background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; }
+  .note { font-size:12px; color:var(--muted); margin-top:18px; }
+  .no-ar { display:none; font-size:13px; color:var(--muted); text-align:center; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Marketing Lab · Prototype</p>
+  <h1>See it on your wall</h1>
+  <p class="lead">Place a true to scale electric fireplace on your own wall with your phone camera. No app needed: it runs in the phone browser.</p>
+
+  <div class="grid">
+    <div>
+      <model-viewer id="mv" src="fireplace-demo.glb" alt="Demo 50 inch wall mount electric fireplace"
+        ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
+        camera-controls touch-action="pan-y" shadow-intensity="0.8" exposure="1.1"
+        camera-orbit="0deg 82deg 2.1m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 3.5m"
+        interaction-prompt="auto">
+        <button slot="ar-button" class="ar-btn">View on your wall</button>
+      </model-viewer>
+      <p class="no-ar" id="noAr">Open this page on your phone to place it on your wall.</p>
+      <div class="specs">
+        <span class="pill">50 in wide</span><span class="pill">21 in tall</span><span class="pill">5.5 in deep</span><span class="pill">Wall mount</span>
+      </div>
+    </div>
+
+    <div style="display:grid; gap:20px; align-content:start;">
+      <div class="card qr-card">
+        <h2>Try it on your phone</h2>
+        <div id="qr"></div>
+        <p>Scan with your phone camera, then tap <strong>View on your wall</strong>.</p>
+      </div>
+      <div class="card">
+        <h2>How it works</h2>
+        <ol>
+          <li>Tap <strong>View on your wall</strong>.</li>
+          <li>Point the camera at a wall and move the phone slowly so it detects the surface.</li>
+          <li>The fireplace appears at its real size. Drag it to move it.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">Demo model for internal review. Not a real product: shape, size and flame are placeholders.</p>
+</div>
+<script>
+  (function(){
+    var el = document.getElementById('qr');
+    if (window.qrcode && el) {
+      var q = qrcode(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
+      el.innerHTML = q.createImgTag(6, 8);
+    }
+    var mv = document.getElementById('mv');
+    mv.addEventListener('load', function(){
+      if (!mv.canActivateAR) document.getElementById('noAr').style.display = 'block';
+    });
+  })();
+</script>
+</body>
+</html>
