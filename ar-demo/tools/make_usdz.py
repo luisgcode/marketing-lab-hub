@@ -7,7 +7,7 @@ from pxr import Usd, UsdGeom, UsdShade, Sdf, Gf, Vt, UsdUtils
 sys.argv = [sys.argv[0], sys.argv[1], sys.argv[2]]
 OUT, FRAMES = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
-gen = {"__name__": "gen"}
+gen = {"__name__": "gen", "__file__": os.path.join(HERE, "make_v2.py")}
 exec(open(os.path.join(HERE, "make_v2.py"), encoding="utf8").read(), gen)
 MATS = gen["MATS"]
 frames = sorted(glob.glob(os.path.join(FRAMES, "f_*.jpg")))
