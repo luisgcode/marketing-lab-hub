@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Heat your room · Prototype · Marketing Lab</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
+<meta property="og:title" content="Heat your room · Prototype" />
+<meta property="og:image" content="https://luisgcode.github.io/marketing-lab-hub/assets/og-image.png?v=2" />
+<style>
+  :root { --ink:#141416; --muted:#64646c; --line:#e3e3e8; --bg:#f5f4f2; --card:#fff; --accent:#d2232a; --cool:#2f7de1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:760px; margin:0 auto; padding:18px 20px 40px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .brand { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .tag { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:4px 10px; color:var(--muted); }
+  h1 { font-size:clamp(26px,5vw,38px); margin:4px 0 6px; }
+  .lead { color:var(--muted); margin:0 0 18px; line-height:1.5; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; }
+  .q { font-weight:700; margin:0 0 10px; font-size:15px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:10px 14px; font-weight:600; font-size:14px; font-family:inherit; cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .chip small { display:block; font-weight:400; font-size:11px; opacity:.7; }
+  .btn { display:block; width:100%; border:0; border-radius:14px; padding:15px; font-weight:700; font-size:16px; font-family:inherit; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); margin-top:8px; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  input[type=number] { width:100%; font-size:18px; font-family:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:12px; }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; line-height:1.45; }
+  button:focus-visible, input:focus-visible { outline:3px solid #6aa0ff; outline-offset:2px; }
+  .hide { display:none !important; }
+
+  /* result */
+  .big { font-size:clamp(34px,8vw,52px); font-weight:800; margin:2px 0; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 14px; }
+  .kpi { background:var(--bg); border-radius:12px; padding:10px; text-align:center; }
+  .kpi b { display:block; font-size:18px; }
+  .kpi span { font-size:12px; color:var(--muted); }
+  canvas#map { width:100%; height:auto; display:block; border-radius:14px; background:#fbfbfb; border:1px solid var(--line); }
+  .legend { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-top:8px; }
+  .legend i { flex:1; height:8px; border-radius:4px; background:linear-gradient(90deg,#e8401c,#f5a623,#f3e3a0,#8fbbea,#2f7de1); }
+  .reco { display:flex; gap:12px; align-items:center; background:var(--bg); border-radius:14px; padding:12px; margin-top:12px; }
+  .reco .unit { width:44px; height:62px; border-radius:6px; background:linear-gradient(#fff,#e9e9ec); border:1px solid #cfcfd4; position:relative; flex:none; }
+  .reco .unit:after { content:""; position:absolute; left:7px; right:7px; top:10px; bottom:10px; background:repeating-linear-gradient(#bdbdc3 0 2px,transparent 2px 6px); border-radius:3px; }
+  .reco b { font-size:16px; }
+  .reco p { margin:2px 0 0; font-size:13px; color:var(--muted); }
+  a.link { display:block; text-align:center; margin-top:10px; color:var(--ink); font-weight:600; }
+
+  /* AR overlay */
+  #ov { position:fixed; inset:0; pointer-events:none; font-family:inherit; color:#fff; }
+  #ov .bar { position:absolute; left:12px; right:12px; top:max(12px, env(safe-area-inset-top)); background:rgba(0,0,0,.62); border-radius:16px; padding:12px 14px; font-size:15px; line-height:1.4; pointer-events:auto; }
+  #ov .bar b { font-size:17px; }
+  #ov .live { position:absolute; left:50%; top:58%; transform:translateX(-50%); background:rgba(0,0,0,.55); padding:6px 12px; border-radius:999px; font-weight:700; font-size:16px; }
+  #ov .tools { position:absolute; left:12px; right:12px; bottom:max(16px, env(safe-area-inset-bottom)); display:flex; gap:8px; pointer-events:auto; }
+  #ov .tools button { flex:1; border:0; border-radius:14px; padding:15px 10px; font-weight:700; font-size:15px; font-family:inherit; background:rgba(255,255,255,.92); color:#111; }
+  #ov .tools button.go { background:var(--accent); color:#fff; }
+  #ov .tools button:disabled { opacity:.45; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top"><span class="brand">Marketing Lab</span><span class="tag">Prototype</span></div>
+
+  <section id="s1">
+    <h1>How much heat does your room need?</h1>
+    <p class="lead">Measure your room with your phone camera, answer three quick questions and see where the heat goes.</p>
+
+    <div class="card">
+      <p class="q">Which brand are you looking at?</p>
+      <div class="chips" data-key="brand">
+        <button class="chip" data-v="cadet">Cadet<small>wall heaters, US</small></button>
+        <button class="chip" data-v="convectair">Convectair<small>convectors, Canada</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="q">What are your winters like?</p>
+      <div class="chips" data-key="climate">
+        <button class="chip" data-v="7">Mild</button>
+        <button class="chip" data-v="8">Moderate</button>
+        <button class="chip" data-v="9">Cold</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="q">How well insulated is the room?</p>
+      <div class="chips" data-key="ins">
+        <button class="chip" data-v="-1">Well insulated<small>newer home</small></button>
+        <button class="chip" data-v="0">Average</button>
+        <button class="chip" data-v="1">Poorly insulated<small>older home, drafts</small></button>
+      </div>
+    </div>
+
+    <button class="btn primary" id="arBtn" disabled>📐 Measure my room with the camera</button>
+    <button class="btn ghost" id="manBtn" disabled>Enter the size instead</button>
+    <p class="note" id="arNote"></p>
+  </section>
+
+  <section id="s2" class="hide">
+    <h1>Room size</h1>
+    <div class="card">
+      <div class="row">
+        <div><label for="L">Length (ft)</label><input type="number" id="L" min="3" max="80" step="0.5" inputmode="decimal" placeholder="e.g. 14"></div>
+        <div><label for="W">Width (ft)</label><input type="number" id="W" min="3" max="80" step="0.5" inputmode="decimal" placeholder="e.g. 12"></div>
+      </div>
+    </div>
+    <button class="btn primary" id="calcBtn" disabled>See my result</button>
+    <button class="btn ghost" id="back2">Back</button>
+  </section>
+
+  <section id="s3" class="hide">
+    <div class="card">
+      <div class="brand">Your room needs about</div>
+      <div class="big" id="rW">0 W</div>
+      <div class="kpis">
+        <div class="kpi"><b id="rA">0</b><span>sq ft</span></div>
+        <div class="kpi"><b id="rM">0</b><span>m²</span></div>
+        <div class="kpi"><b id="rN">0</b><span id="rNl">heaters</span></div>
+      </div>
+      <canvas id="map" width="1200" height="800" aria-label="Top view of your room with the heat map"></canvas>
+      <div class="legend"><span>Warmest</span><i></i><span>Coolest</span></div>
+      <div class="reco"><div class="unit"></div><div><b id="rReco"></b><p id="rWhy"></p></div></div>
+      <a class="link" id="rLink" target="_blank" rel="noopener" href="#">Browse these heaters</a>
+    </div>
+    <button class="btn ghost" id="again">Start over</button>
+    <p class="note">Estimate uses the same rule as the Dimplex heat calculator: square feet × (climate + insulation), rounded up to the next heater size. The heat map is an illustration of where the warmth reaches first, not a physical simulation.</p>
+  </section>
+</div>
+
+<div id="ov" class="hide">
+  <div class="bar" id="ovMsg"><b>Point at the floor</b><br>Move your phone slowly until the ring appears.</div>
+  <div class="live hide" id="ovLive"></div>
+  <div class="tools">
+    <button id="ovUndo" disabled>Undo</button>
+    <button id="ovDone" class="go" disabled>Done</button>
+    <button id="ovExit">Exit</button>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const S = { brand: null, climate: null, ins: null };
+const PROD = {
+  cadet:      { name: 'Cadet wall heater', link: 'https://www.cadetheat.com/en-us/heat-calculator' },
+  convectair: { name: 'Convectair convector', link: 'https://www.convectair.ca/en-ca/heat-calculator' }
+};
+const $ = id => document.getElementById(id);
+const FT2_PER_M2 = 10.7639;
+
+/* ---------- questions ---------- */
+document.querySelectorAll('.chips').forEach(g => g.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  g.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  S[g.dataset.key] = g.dataset.key === 'brand' ? b.dataset.v : Number(b.dataset.v);
+  const ok = S.brand && S.climate !== null && S.ins !== null;
+  $('arBtn').disabled = !ok || !AR_OK; $('manBtn').disabled = !ok;
+})));
+
+let AR_OK = false;
+(async () => {
+  try { AR_OK = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) { AR_OK = false; }
+  if (!AR_OK) {
+    $('arBtn').classList.add('hide');
+    $('manBtn').classList.replace('ghost', 'primary');
+    $('arNote').textContent = 'Camera measuring works on Android phones with Chrome. On this device, enter the size of the room.';
+  } else {
+    $('arNote').textContent = 'Tip: clear the floor along the walls and turn the lights on.';
+  }
+})();
+
+const show = id => ['s1', 's2', 's3'].forEach(s => $(s).classList.toggle('hide', s !== id));
+$('manBtn').addEventListener('click', () => { show('s2'); $('L').focus(); });
+$('back2').addEventListener('click', () => show('s1'));
+$('again').addEventListener('click', () => { show('s1'); window.scrollTo(0, 0); });
+['L', 'W'].forEach(id => $(id).addEventListener('input', () => { $('calcBtn').disabled = !(+$('L').value >= 3 && +$('W').value >= 3); }));
+$('calcBtn').addEventListener('click', () => {
+  const l = +$('L').value / 3.2808, w = +$('W').value / 3.2808;
+  const poly = [[0, 0], [l, 0], [l, w], [0, w]];
+  result(poly);
+});
+
+/* ---------- math ---------- */
+function area(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, z1] = p[i], [x2, z2] = p[(i + 1) % p.length]; a += x1 * z2 - x2 * z1; } return Math.abs(a) / 2; }
+function inside(x, z, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
+function centroid(p) { return p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]); }
+
+function plan(poly) {
+  const m2 = area(poly), sqft = m2 * FT2_PER_M2;
+  let watts = Math.round(sqft * (S.climate + S.ins) / 50) * 50;
+  watts = Math.max(watts, 250);
+  const n = Math.max(1, Math.ceil(watts / 2000));
+  const per = Math.min(2000, Math.ceil(watts / n / 500) * 500);
+  // heaters go on the longest walls, one per wall, centered
+  const c = centroid(poly);
+  const edges = poly.map((a, i) => { const b = poly[(i + 1) % poly.length]; return { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]) }; })
+    .sort((x, y) => y.len - x.len);
+  const heaters = [];
+  for (let k = 0; k < n; k++) {
+    const e = edges[k % edges.length];
+    const share = Math.floor(k / edges.length) + 1, slots = Math.ceil(n / edges.length) + 1;
+    const t = share / slots;
+    let x = e.a[0] + (e.b[0] - e.a[0]) * t, z = e.a[1] + (e.b[1] - e.a[1]) * t;
+    const nx = c[0] - x, nz = c[1] - z, nl = Math.hypot(nx, nz) || 1;
+    heaters.push({ x: x + nx / nl * 0.06, z: z + nz / nl * 0.06, wall: [e.a, e.b] });
+  }
+  const reach = Math.sqrt(m2 / n) * 1.05;
+  return { m2, sqft, watts, n, per, heaters, reach };
+}
+
+function heatRGB(t) { // 0 warm -> 1 cool
+  const stops = [[0, [232, 64, 28]], [.3, [245, 166, 35]], [.55, [243, 227, 160]], [.8, [143, 187, 234]], [1, [47, 125, 225]]];
+  t = Math.min(1, Math.max(0, t));
+  for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) {
+    const [t0, c0] = stops[i - 1], [t1, c1] = stops[i], k = (t - t0) / (t1 - t0);
+    return c0.map((v, j) => Math.round(v + (c1[j] - v) * k));
+  }
+  return stops[stops.length - 1][1];
+}
+function heatAt(x, z, P) { let d = Infinity; P.heaters.forEach(h => { d = Math.min(d, Math.hypot(x - h.x, z - h.z)); }); return d / P.reach; }
+
+/* ---------- 2D result ---------- */
+function result(poly) {
+  const P = plan(poly);
+  $('rW').textContent = P.watts.toLocaleString('en-US') + ' W';
+  $('rA').textContent = Math.round(P.sqft).toLocaleString('en-US');
+  $('rM').textContent = P.m2.toFixed(1);
+  $('rN').textContent = P.n; $('rNl').textContent = P.n === 1 ? 'heater' : 'heaters';
+  const pr = PROD[S.brand];
+  $('rReco').textContent = P.n + ' × ' + P.per.toLocaleString('en-US') + ' W ' + pr.name;
+  $('rWhy').textContent = P.n > 1 ? 'Split across the longest walls so the warmth reaches the whole room evenly.' : 'Centered on the longest wall so the warmth spreads across the room.';
+  $('rLink').href = pr.link;
+  drawMap(poly, P);
+  show('s3'); window.scrollTo(0, 0);
+}
+function drawMap(poly, P) {
+  const cv = $('map'), g = cv.getContext('2d'), W = cv.width, H = cv.height, pad = 70;
+  g.clearRect(0, 0, W, H);
+  const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]);
+  const minx = Math.min(...xs), maxx = Math.max(...xs), minz = Math.min(...zs), maxz = Math.max(...zs);
+  const s = Math.min((W - pad * 2) / (maxx - minx), (H - pad * 2) / (maxz - minz));
+  const ox = (W - (maxx - minx) * s) / 2, oz = (H - (maxz - minz) * s) / 2;
+  const X = x => ox + (x - minx) * s, Z = z => oz + (z - minz) * s;
+  const img = g.createImageData(W, H);
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const x = (px - ox) / s + minx, z = (py - oz) / s + minz;
+    if (!inside(x, z, poly)) continue;
+    const c = heatRGB(heatAt(x, z, P)), i = (py * W + px) * 4;
+    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 235;
+  }
+  g.putImageData(img, 0, 0);
+  g.beginPath(); poly.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.closePath();
+  g.lineWidth = 10; g.strokeStyle = '#2b2b30'; g.stroke();
+  g.font = '600 26px -apple-system,Segoe UI,Roboto,Arial,sans-serif'; g.fillStyle = '#3a3a40'; g.textAlign = 'center';
+  poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length]; const len = Math.hypot(b[0] - a[0], b[1] - a[1]) * 3.2808;
+    const mx = X((a[0] + b[0]) / 2), mz = Z((a[1] + b[1]) / 2), cx = W / 2, cz = H / 2, d = Math.hypot(mx - cx, mz - cz) || 1;
+    g.fillText(len.toFixed(1) + ' ft', mx + (mx - cx) / d * 36, mz + (mz - cz) / d * 36 + 9); });
+  P.heaters.forEach(h => {
+    const [a, b] = h.wall, ang = Math.atan2(Z(b[1]) - Z(a[1]), X(b[0]) - X(a[0]));
+    g.save(); g.translate(X(h.x), Z(h.z)); g.rotate(ang);
+    g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 4; g.fillRect(-0.3 * s, -12, 0.6 * s, 24); g.strokeRect(-0.3 * s, -12, 0.6 * s, 24);
+    g.restore();
+  });
+}
+
+/* ---------- AR measuring ---------- */
+let renderer, scene, camera, reticle, hitSource, session, pts = [], floorY = null, lineObj, liveLine, markers = [], heatMesh = null, rings = [], heaterObjs = [], stage = 'measure';
+const ov = $('ov');
+ov.addEventListener('beforexrselect', e => e.preventDefault());
+
+$('arBtn').addEventListener('click', startAR);
+async function startAR() {
+  try {
+    session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: ov } });
+  } catch (e) { alert('The camera could not start on this phone. Enter the size instead.'); return; }
+  ov.classList.remove('hide');
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+  renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+  document.body.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.2));
+  reticle = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.09, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+  lineObj = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff }));
+  liveLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .05, gapSize: .04 }));
+  scene.add(lineObj, liveLine);
+  await renderer.xr.setSession(session);
+  const viewer = await session.requestReferenceSpace('viewer');
+  hitSource = await session.requestHitTestSource({ space: viewer });
+  session.addEventListener('select', addCorner);
+  session.addEventListener('end', endAR);
+  pts = []; floorY = null; stage = 'measure';
+  msg('<b>Point at the floor</b><br>Move your phone slowly until the ring appears.');
+  renderer.setAnimationLoop(loop);
+}
+function msg(h) { $('ovMsg').innerHTML = h; }
+const tmp = new THREE.Vector3();
+function loop(t, frame) {
+  if (frame && stage === 'measure') {
+    const hits = frame.getHitTestResults(hitSource);
+    if (hits.length) {
+      const pose = hits[0].getPose(renderer.xr.getReferenceSpace());
+      reticle.visible = true; reticle.matrix.fromArray(pose.transform.matrix);
+      if (!pts.length) msg('<b>Tap a corner of the room</b><br>Stand back, aim the ring at the floor where two walls meet, and tap.');
+      if (pts.length) {
+        tmp.setFromMatrixPosition(reticle.matrix);
+        const a = pts[pts.length - 1], d = Math.hypot(tmp.x - a.x, tmp.z - a.z);
+        liveLine.geometry.setFromPoints([a, new THREE.Vector3(tmp.x, floorY, tmp.z)]); liveLine.computeLineDistances();
+        $('ovLive').classList.remove('hide'); $('ovLive').textContent = (d * 3.2808).toFixed(1) + ' ft · ' + d.toFixed(2) + ' m';
+      }
+    } else reticle.visible = false;
+  }
+  if (heatMesh) {
+    heatMesh.material.opacity = .5 + .08 * Math.sin(t / 600);
+    rings.forEach((r, i) => { const k = ((t / 2600) + i * .33) % 1; r.scale.setScalar(.05 + k * r.userData.R); r.material.opacity = .55 * (1 - k); });
+  }
+  renderer.render(scene, camera);
+}
+function addCorner() {
+  if (stage !== 'measure' || !reticle.visible) return;
+  tmp.setFromMatrixPosition(reticle.matrix);
+  if (floorY === null) floorY = tmp.y;
+  const p = new THREE.Vector3(tmp.x, floorY + .005, tmp.z);
+  pts.push(p);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(.03, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd2232a })); m.position.copy(p); scene.add(m); markers.push(m);
+  redraw();
+}
+function redraw() {
+  lineObj.geometry.setFromPoints(pts.length > 2 ? [...pts, pts[0]] : pts);
+  $('ovUndo').disabled = !pts.length; $('ovDone').disabled = pts.length < 3;
+  if (pts.length === 1) msg('<b>Now the next corner</b><br>Follow the wall to the next corner and tap.');
+  if (pts.length >= 2) msg('<b>' + pts.length + ' corners</b><br>Keep going around the room. Tap Done after the last corner.');
+}
+$('ovUndo').addEventListener('click', () => {
+  if (stage !== 'measure' || !pts.length) return;
+  pts.pop(); scene.remove(markers.pop()); if (!pts.length) { liveLine.geometry.setFromPoints([]); $('ovLive').classList.add('hide'); } redraw();
+});
+$('ovDone').addEventListener('click', () => {
+  if (stage === 'show') { session.end(); return; }
+  if (pts.length < 3) return;
+  stage = 'show'; reticle.visible = false; liveLine.visible = false; $('ovLive').classList.add('hide');
+  const poly = pts.map(p => [p.x, p.z]);
+  const P = plan(poly);
+  buildHeat(poly, P);
+  $('ovUndo').disabled = true; $('ovDone').textContent = 'See details';
+  msg('<b>' + P.watts.toLocaleString('en-US') + ' W · ' + Math.round(P.sqft) + ' sq ft</b><br>' + P.n + ' × ' + P.per.toLocaleString('en-US') + ' W ' + PROD[S.brand].name + '. Red is where the room warms up first.');
+  window._lastPoly = poly;
+});
+$('ovExit').addEventListener('click', () => session && session.end());
+function endAR() {
+  renderer.setAnimationLoop(null); ov.classList.add('hide');
+  renderer.domElement.remove(); renderer.dispose();
+  heatMesh = null; rings = []; markers = []; heaterObjs = [];
+  if (stage === 'show' && window._lastPoly) result(window._lastPoly);
+}
+function buildHeat(poly, P) {
+  const cell = .08, xs = poly.map(p => p[0]), zs = poly.map(p => p[1]);
+  const pos = [], col = [];
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += cell) for (let z = Math.min(...zs); z < Math.max(...zs); z += cell) {
+    const cx = x + cell / 2, cz = z + cell / 2; if (!inside(cx, cz, poly)) continue;
+    const c = heatRGB(heatAt(cx, cz, P)).map(v => v / 255);
+    const q = [[x, z], [x + cell, z], [x + cell, z + cell], [x, z], [x + cell, z + cell], [x, z + cell]];
+    q.forEach(([a, b]) => { pos.push(a, floorY + .01, b); col.push(...c); });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  heatMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false }));
+  scene.add(heatMesh);
+  const c = centroid(poly);
+  P.heaters.forEach(h => {
+    // heater: 0.6 m wide x 0.45 m high, white, on the wall, facing the room
+    const grp = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(.6, .45, .09), new THREE.MeshStandardMaterial({ color: 0xf4f4f6, roughness: .5 }));
+    const grill = new THREE.Mesh(new THREE.PlaneGeometry(.5, .3), new THREE.MeshStandardMaterial({ color: 0x8a8a92, roughness: .7 }));
+    grill.position.z = .046; body.add(grill);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(.52, .05), new THREE.MeshBasicMaterial({ color: 0xff5a1f }));
+    glow.position.set(0, -.2, .047); body.add(glow);
+    body.position.y = .225; grp.add(body);
+    grp.position.set(h.x, floorY + .25, h.z);
+    grp.lookAt(c[0], floorY + .25, c[1]);
+    scene.add(grp); heaterObjs.push(grp);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, depthWrite: false }));
+    ring.position.set(h.x, floorY + .02, h.z); ring.userData.R = P.reach; scene.add(ring); rings.push(ring);
+  });
+}
+</script>
+</body>
+</html>
