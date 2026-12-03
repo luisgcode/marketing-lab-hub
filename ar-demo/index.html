@@ -24,6 +24,12 @@
   .stage { position:relative; border-radius:var(--radius); overflow:hidden; background:linear-gradient(180deg,#eeebe6 0%,#e6e2dc 72%,#d9d4cc 72.2%,#d2ccc3 100%); border:1px solid var(--line); }
   model-viewer { width:100%; height:min(68vh,620px); background:transparent; --progress-bar-color:transparent; }
   .progress { position:absolute; left:0; top:0; height:3px; width:0; background:var(--accent); transition:width .2s, opacity .4s; }
+  .glow { position:absolute; left:50%; top:46%; width:70%; height:70%; transform:translate(-50%,-50%); pointer-events:none;
+    background:radial-gradient(ellipse at 50% 55%, rgba(255,140,40,.38) 0%, rgba(255,110,30,.16) 35%, rgba(255,90,20,0) 70%);
+    mix-blend-mode:screen; opacity:0; transition:opacity 1s; }
+  .glow.on { opacity:1; animation:flicker 2.4s infinite; }
+  @keyframes flicker { 0%{opacity:.85} 12%{opacity:1} 25%{opacity:.78} 40%{opacity:.95} 55%{opacity:.8} 70%{opacity:1} 85%{opacity:.86} 100%{opacity:.85} }
+  @media (prefers-reduced-motion: reduce) { .glow.on { animation:none; } }
   .stage-chip { position:absolute; left:16px; top:16px; background:rgba(255,255,255,.92); backdrop-filter:blur(6px); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600; box-shadow:0 2px 10px rgba(0,0,0,.06); }
   .stage-hint { position:absolute; right:16px; top:16px; font-size:12px; color:var(--muted); background:rgba(255,255,255,.8); border-radius:999px; padding:6px 10px; }
 
@@ -131,6 +137,7 @@
       <div slot="progress-bar"></div>
       <div slot="ar-prompt" class="ar-prompt"><span class="phone" aria-hidden="true"></span>Point at a plain wall and move your phone slowly side to side</div>
     </model-viewer>
+    <div class="glow" id="glow" aria-hidden="true"></div>
     <div class="progress" id="progress"></div>
     <div class="stage-chip" id="chip">50 in · real size</div>
     <div class="stage-hint">Drag to rotate</div>
@@ -222,6 +229,7 @@
 </div>
 
 <script>
+var FLAME_CROP = { su: 1, sv: 1, ou: 0, ov: 0 };
 (function () {
   var mv = document.getElementById('mv');
   var state = { w: 50, h: 21, dims: true, place: null, mount: null };
@@ -262,6 +270,29 @@
   });
   document.getElementById('dimsToggle').addEventListener('change', function (e) { state.dims = e.target.checked; render(); });
 
+  // real flame video on the screen of the 3D model (3D view only; AR keeps the still flame)
+  var videoTex = null;
+  mv.addEventListener('load', function () {
+    try {
+      if (!videoTex) videoTex = mv.createVideoTexture('flame-xl.mp4');
+      var mats = mv.model.materials;
+      var fa = mats.find(function (m) { return m.name === 'flameA'; });
+      var fb = mats.find(function (m) { return m.name === 'flameB'; });
+      if (fa) {
+        fa.pbrMetallicRoughness.baseColorTexture.setTexture(videoTex);
+        fa.emissiveTexture.setTexture(videoTex);
+        fa.setAlphaMode('OPAQUE');
+        fa.setEmissiveFactor([1, 1, 1]);
+        if (fa.setEmissiveStrength) fa.setEmissiveStrength(1.6);
+        var smp = fa.emissiveTexture.texture && fa.emissiveTexture.texture.sampler;
+        var smp2 = fa.pbrMetallicRoughness.baseColorTexture.texture && fa.pbrMetallicRoughness.baseColorTexture.texture.sampler;
+        [smp, smp2].forEach(function (sm) { if (sm && sm.setScale) { sm.setScale({ u: FLAME_CROP.su, v: FLAME_CROP.sv }); sm.setOffset({ u: FLAME_CROP.ou, v: FLAME_CROP.ov }); } });
+      }
+      if (fb) { fb.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, 0]); fb.setEmissiveFactor([0, 0, 0]); }
+      mats.forEach(function (m) { if (/^ember/.test(m.name) && m.setEmissiveStrength) m.setEmissiveStrength(1.4); });
+      document.getElementById('glow').classList.add('on');
+    } catch (e) { console.log('flame video', e); }
+  });
   var bar = document.getElementById('progress');
   mv.addEventListener('progress', function (e) {
     var p = e.detail.totalProgress;
