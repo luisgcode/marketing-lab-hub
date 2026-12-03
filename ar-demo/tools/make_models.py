@@ -83,7 +83,7 @@ FACES = [((1, 0, 0), (0, 0, -1), (0, 1, 0)), ((-1, 0, 0), (0, 0, 1), (0, 1, 0)),
 
 
 def build(width_in, height_in, dims, path, floor=None):
-    W, H, D = width_in * IN, height_in * IN, 0.14
+    W, H, D = width_in * IN, height_in * IN, 0.02  # built-in look: only ~2 cm proud of the wall
     prims = {}
 
     def P(m):
@@ -119,7 +119,7 @@ def build(width_in, height_in, dims, path, floor=None):
         q["i"] += [k, k + 1, k + 2]
 
     zf = D / 2
-    zb = zf - 0.095
+    zb = zf - 0.012
     t = 0.03
     bot = 0.07
     top = H - 0.035
@@ -128,11 +128,10 @@ def build(width_in, height_in, dims, path, floor=None):
     box("frame", -W / 2, W / 2, 0, bot, zb, zf)
     box("frame", -W / 2, -W / 2 + t, bot, top, zb, zf)
     box("frame", W / 2 - t, W / 2, bot, top, zb, zf)
-    box("trim", -W / 2, W / 2, 0, 0.006, zf - 0.004, zf + 0.002)
     ox0, ox1 = -W / 2 + t, W / 2 - t
     quad("interior", (ox0, bot, zb + 0.001), (ox1, bot, zb + 0.001), (ox1, top, zb + 0.001), (ox0, top, zb + 0.001), (0, 0, 1))
     fh = (top - bot)
-    quad("flameA", (ox0, bot, zb + 0.012), (ox1, bot, zb + 0.012), (ox1, bot + fh, zb + 0.012), (ox0, bot + fh, zb + 0.012), (0, 0, 1))
+    quad("flameA", (ox0, bot, zb + 0.004), (ox1, bot, zb + 0.004), (ox1, bot + fh, zb + 0.004), (ox0, bot + fh, zb + 0.004), (0, 0, 1))
     r = np.random.default_rng(11)
     n_cr = int((ox1 - ox0) / 0.012) * 2
     for _ in range(0):
