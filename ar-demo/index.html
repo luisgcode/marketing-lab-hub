@@ -229,7 +229,7 @@
 </div>
 
 <script>
-var FLAME_CROP = { su: 1, sv: 1, ou: 0, ov: 0 };
+var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
 (function () {
   var mv = document.getElementById('mv');
   var state = { w: 50, h: 21, dims: true, place: null, mount: null };
@@ -282,8 +282,9 @@ var FLAME_CROP = { su: 1, sv: 1, ou: 0, ov: 0 };
         fa.pbrMetallicRoughness.baseColorTexture.setTexture(videoTex);
         fa.emissiveTexture.setTexture(videoTex);
         fa.setAlphaMode('OPAQUE');
+        fa.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, 1]);
         fa.setEmissiveFactor([1, 1, 1]);
-        if (fa.setEmissiveStrength) fa.setEmissiveStrength(1.6);
+        if (fa.setEmissiveStrength) fa.setEmissiveStrength(1.0);
         var smp = fa.emissiveTexture.texture && fa.emissiveTexture.texture.sampler;
         var smp2 = fa.pbrMetallicRoughness.baseColorTexture.texture && fa.pbrMetallicRoughness.baseColorTexture.texture.sampler;
         [smp, smp2].forEach(function (sm) { if (sm && sm.setScale) { sm.setScale({ u: FLAME_CROP.su, v: FLAME_CROP.sv }); sm.setOffset({ u: FLAME_CROP.ou, v: FLAME_CROP.ov }); } });
