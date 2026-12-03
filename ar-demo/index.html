@@ -271,7 +271,18 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
   document.getElementById('dimsToggle').addEventListener('change', function (e) { state.dims = e.target.checked; render(); });
 
   // real flame video on the screen of the 3D model (3D view only; AR keeps the still flame)
-  var videoTex = null;
+  var videoTex = null, orig = null;
+  // AR (iPhone Quick Look) cannot export a video texture: put the still flame back before opening the camera
+  window.restoreForAR = function () {
+    if (!orig) return;
+    try {
+      orig.fa.pbrMetallicRoughness.baseColorTexture.setTexture(orig.a);
+      orig.fa.emissiveTexture.setTexture(orig.e);
+      orig.fa.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, 1]);
+      orig.fa.setAlphaMode('BLEND');
+      if (orig.fb) { orig.fb.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, 1]); orig.fb.setEmissiveFactor([1, 1, 1]); }
+    } catch (e) { console.log('restore', e); }
+  };
   mv.addEventListener('load', function () {
     try {
       if (!videoTex) videoTex = mv.createVideoTexture('flame-xl.mp4');
@@ -279,6 +290,7 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
       var fa = mats.find(function (m) { return m.name === 'flameA'; });
       var fb = mats.find(function (m) { return m.name === 'flameB'; });
       if (fa) {
+        orig = { a: fa.pbrMetallicRoughness.baseColorTexture.texture, e: fa.emissiveTexture.texture, fa: fa, fb: fb };
         fa.pbrMetallicRoughness.baseColorTexture.setTexture(videoTex);
         fa.emissiveTexture.setTexture(videoTex);
         fa.setAlphaMode('OPAQUE');
@@ -315,7 +327,7 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
     modal.classList.remove('hidden');
     document.getElementById('gGo').focus();
   }
-  document.getElementById('gGo').addEventListener('click', function () { modal.classList.add('hidden'); mv.activateAR(); });
+  document.getElementById('gGo').addEventListener('click', function () { modal.classList.add('hidden'); if (window.restoreForAR) window.restoreForAR(); mv.activateAR(); });
   document.getElementById('gBack').addEventListener('click', function () { modal.classList.add('hidden'); });
   document.getElementById('ctaPanel').addEventListener('click', goAR);
   document.getElementById('ctaBar').addEventListener('click', goAR);
