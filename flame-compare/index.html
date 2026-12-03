@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Compare real flames · Prototype · Marketing Lab</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
+<meta property="og:title" content="Compare real flames · Prototype" />
+<meta property="og:image" content="https://luisgcode.github.io/marketing-lab-hub/assets/og-image.png?v=2" />
+<style>
+  :root { --ink:#141416; --muted:#6b6b72; --line:#e4e4e9; --bg:#f4f3f1; --card:#fff; --accent:#b4141e; }
+  body.night { --ink:#f2f2f4; --muted:#a3a3ab; --line:#2a2a2f; --bg:#0b0b0c; --card:#141416; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); transition:background .4s,color .4s; }
+  .wrap { max-width:1280px; margin:0 auto; padding:18px 24px 48px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .brand { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .tag { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:4px 10px; color:var(--muted); }
+  h1 { font-size:clamp(26px,3.6vw,40px); margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 18px; font-size:16px; max-width:720px; line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--card); }
+  .seg button { border:0; background:none; color:var(--ink); font:600 14px/1 inherit; font-family:inherit; padding:10px 16px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; font:600 14px/1 inherit; font-family:inherit; padding:10px 16px; cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #6aa0ff; outline-offset:2px; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  .vid { position:relative; aspect-ratio:8/3; background:#000; }
+  .vid video { width:100%; height:100%; object-fit:cover; display:block; }
+  .snd { position:absolute; right:10px; bottom:10px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:999px; padding:8px 12px; font:600 13px inherit; font-family:inherit; cursor:pointer; }
+  .snd[hidden] { display:none; }
+  .meta { padding:14px 16px 16px; }
+  .meta select { width:100%; font:600 16px inherit; font-family:inherit; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-bottom:10px; }
+  .meta p { margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.5; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); }
+  .links { display:flex; gap:14px; font-size:14px; }
+  .links a { color:var(--ink); font-weight:600; }
+
+  .slider { display:none; background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  .slider .stage { position:relative; aspect-ratio:8/3; background:#000; overflow:hidden; }
+  .slider video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .slider .right { clip-path:inset(0 0 0 50%); }
+  .slider .line { position:absolute; top:0; bottom:0; left:50%; width:2px; background:#fff; box-shadow:0 0 8px rgba(0,0,0,.6); pointer-events:none; }
+  .slider .lab { position:absolute; top:10px; background:rgba(0,0,0,.6); color:#fff; font-size:13px; font-weight:600; padding:6px 10px; border-radius:999px; }
+  .slider .lab.l { left:10px; } .slider .lab.r { right:10px; }
+  .slider input[type=range] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; }
+  .slider .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 16px; }
+  .slider select { width:100%; font:600 15px inherit; font-family:inherit; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  body.mode-slider .grid { display:none; } body.mode-slider .slider { display:block; }
+  .note { font-size:12px; color:var(--muted); margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">Marketing Lab</span><span class="tag">Prototype</span></div>
+  <h1>Compare real flames</h1>
+  <p class="lead">Every flame here is filmed from a real Dimplex fireplace, not rendered. Pick two technologies and watch them side by side. Turn the lights off to see them the way you would at night.</p>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="View">
+      <button data-mode="side" aria-pressed="true">Side by side</button>
+      <button data-mode="slider" aria-pressed="false">Slider</button>
+    </div>
+    <button class="btn" id="night" aria-pressed="false">🌙 Lights off</button>
+    <button class="btn primary" id="sync">↺ Restart together</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel" data-side="0">
+      <div class="vid"><video muted loop playsinline autoplay preload="auto"></video><button class="snd" hidden>🔈 Hear it</button></div>
+      <div class="meta"><select aria-label="Left flame"></select><div class="chips"></div><p></p><div class="links"><a href="https://www.dimplex.com/en-us/fireplaces" target="_blank" rel="noopener">Explore models</a><a href="https://www.dimplex.com/en-us/find-a-dealer" target="_blank" rel="noopener">See it at a dealer</a></div></div>
+    </div>
+    <div class="panel" data-side="1">
+      <div class="vid"><video muted loop playsinline autoplay preload="auto"></video><button class="snd" hidden>🔈 Hear it</button></div>
+      <div class="meta"><select aria-label="Right flame"></select><div class="chips"></div><p></p><div class="links"><a href="https://www.dimplex.com/en-us/fireplaces" target="_blank" rel="noopener">Explore models</a><a href="https://www.dimplex.com/en-us/find-a-dealer" target="_blank" rel="noopener">See it at a dealer</a></div></div>
+    </div>
+  </div>
+
+  <div class="slider">
+    <div class="stage">
+      <video class="left" muted loop playsinline autoplay preload="auto"></video>
+      <video class="right" muted loop playsinline autoplay preload="auto"></video>
+      <div class="line"></div>
+      <span class="lab l"></span><span class="lab r"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Move the divider">
+    </div>
+    <div class="row"><select aria-label="Left flame"></select><select aria-label="Right flame"></select></div>
+  </div>
+
+  <p class="note">Prototype for internal review. Clips are short loops cut from Dimplex product flame videos. Sound is the real recorded sound where the original video has it.</p>
+</div>
+
+<script>
+(function () {
+  var FLAMES = {
+    ignite:      { name: 'Ignite', file: '../flames/ignite.mp4', chips: ['Linear', 'LED flame'], text: 'Bright, crisp linear flame over realistic logs and embers. Built for modern walls and big widths.' },
+    revillusion: { name: 'Revillusion', file: '../flames/revillusion.mp4', chips: ['Traditional', '3D effect', 'Real sound'], text: 'A traditional log fire with depth that changes as you move, plus the crackling sound of a real fire.' },
+    optimyst:    { name: 'Optimyst', file: '../flames/optimyst.mp4', chips: ['Water mist', '3D flame', 'Real sound'], text: 'Fine water mist lit from below, so the flame and smoke have real volume you can almost touch.' },
+    vital:       { name: 'Vital', file: '../flames/vital.mp4', chips: ['Linear', 'Color modes'], text: 'Linear flame over a log bed, with color modes to match the room or the moment.' }
+  };
+  var AUDIO = { revillusion: true, optimyst: true };
+  var keys = Object.keys(FLAMES);
+  var pick = ['ignite', 'optimyst'];
+  var allVideos = function () { return Array.prototype.slice.call(document.querySelectorAll('video')); };
+
+  function fillSelect(sel, val) {
+    sel.innerHTML = keys.map(function (k) { return '<option value="' + k + '"' + (k === val ? ' selected' : '') + '>' + FLAMES[k].name + '</option>'; }).join('');
+  }
+  function setVideo(v, key) {
+    var src = FLAMES[key].file;
+    if (v.getAttribute('src') !== src) { v.setAttribute('src', src); v.load(); v.play().catch(function () {}); }
+  }
+  function render() {
+    document.querySelectorAll('.panel').forEach(function (p, i) {
+      var k = pick[i], f = FLAMES[k];
+      setVideo(p.querySelector('video'), k);
+      fillSelect(p.querySelector('select'), k);
+      p.querySelector('.chips').innerHTML = f.chips.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('');
+      p.querySelector('p').textContent = f.text;
+      var b = p.querySelector('.snd'); b.hidden = !AUDIO[k];
+      var v = p.querySelector('video'); b.textContent = v.muted ? '🔈 Hear it' : '🔊 Sound on';
+    });
+    var s = document.querySelector('.slider');
+    setVideo(s.querySelector('video.left'), pick[0]); setVideo(s.querySelector('video.right'), pick[1]);
+    var sels = s.querySelectorAll('select'); fillSelect(sels[0], pick[0]); fillSelect(sels[1], pick[1]);
+    s.querySelector('.lab.l').textContent = FLAMES[pick[0]].name; s.querySelector('.lab.r').textContent = FLAMES[pick[1]].name;
+  }
+
+  document.querySelectorAll('.panel select').forEach(function (sel, i) { sel.addEventListener('change', function () { pick[i] = sel.value; render(); }); });
+  document.querySelectorAll('.slider select').forEach(function (sel, i) { sel.addEventListener('change', function () { pick[i] = sel.value; render(); }); });
+
+  document.querySelectorAll('.panel .snd').forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      var v = document.querySelectorAll('.panel video')[i];
+      var turnOn = v.muted;
+      allVideos().forEach(function (x) { x.muted = true; });
+      v.muted = !turnOn;
+      if (turnOn) v.play().catch(function () {});
+      render();
+    });
+  });
+
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.body.classList.toggle('mode-slider', b.dataset.mode === 'slider');
+      allVideos().forEach(function (x) { x.muted = true; });
+      restart(); render();
+    });
+  });
+
+  var range = document.querySelector('.slider input[type=range]');
+  range.addEventListener('input', function () {
+    var p = range.value;
+    document.querySelector('.slider .right').style.clipPath = 'inset(0 0 0 ' + p + '%)';
+    document.querySelector('.slider .line').style.left = p + '%';
+  });
+
+  document.getElementById('night').addEventListener('click', function () {
+    var on = document.body.classList.toggle('night');
+    this.setAttribute('aria-pressed', String(on));
+    this.textContent = on ? '☀️ Lights on' : '🌙 Lights off';
+  });
+
+  function restart() { allVideos().forEach(function (v) { try { v.currentTime = 0; v.play().catch(function () {}); } catch (e) {} }); }
+  document.getElementById('sync').addEventListener('click', restart);
+
+  render();
+})();
+</script>
+</body>
+</html>
