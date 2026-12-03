@@ -2,91 +2,233 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>See it on your wall · AR demo · Marketing Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>See it on your wall · AR prototype · Marketing Lab</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2" />
-<meta property="og:title" content="See it on your wall · AR demo" />
+<meta property="og:title" content="See it on your wall · AR prototype" />
 <meta property="og:image" content="https://luisgcode.github.io/marketing-lab-hub/assets/og-image.png?v=2" />
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
-  :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#c8102e; }
+  :root { --ink:#141416; --muted:#6b6b72; --line:#e4e4e9; --bg:#f4f3f1; --accent:#b4141e; --accent-ink:#fff; --radius:18px; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#f5f5f7; }
-  .wrap { max-width:1100px; margin:0 auto; padding:24px 20px 48px; }
+  html, body { margin:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:1240px; margin:0 auto; }
+  .brand { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .tag { font-size:12px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:4px 10px; color:var(--muted); }
+  .layout { max-width:1240px; margin:0 auto; padding:0 24px 40px; display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:24px; align-items:start; }
+
+  .stage { position:relative; border-radius:var(--radius); overflow:hidden; background:linear-gradient(180deg,#eeebe6 0%,#e6e2dc 72%,#d9d4cc 72.2%,#d2ccc3 100%); border:1px solid var(--line); }
+  model-viewer { width:100%; height:min(68vh,620px); background:transparent; --progress-bar-color:transparent; }
+  .progress { position:absolute; left:0; top:0; height:3px; width:0; background:var(--accent); transition:width .2s, opacity .4s; }
+  .stage-chip { position:absolute; left:16px; top:16px; background:rgba(255,255,255,.92); backdrop-filter:blur(6px); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .stage-hint { position:absolute; right:16px; top:16px; font-size:12px; color:var(--muted); background:rgba(255,255,255,.8); border-radius:999px; padding:6px 10px; }
+
+  .panel { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:24px; position:sticky; top:16px; }
   .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
-  h1 { font-size:clamp(26px,4vw,40px); margin:0 0 8px; }
-  .lead { color:var(--muted); margin:0 0 20px; max-width:640px; line-height:1.5; }
-  .grid { display:grid; grid-template-columns:1fr 300px; gap:20px; }
-  @media (max-width:860px){ .grid { grid-template-columns:1fr; } .qr-card { display:none; } }
-  model-viewer { width:100%; height:min(62vh,560px); background:radial-gradient(circle at 50% 40%,#ffffff 0%,#e9e9ee 100%); border-radius:16px; border:1px solid var(--line); --poster-color:transparent; }
-  .ar-btn { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); background:var(--accent); color:#fff; border:0; border-radius:999px; padding:14px 22px; font-size:16px; font-weight:600; box-shadow:0 6px 20px rgba(200,16,46,.35); cursor:pointer; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; }
-  .card h2 { font-size:16px; margin:0 0 10px; }
-  .card p, .card li { font-size:14px; color:var(--muted); line-height:1.5; }
-  .card ol { padding-left:18px; margin:0; }
-  #qr { display:flex; justify-content:center; margin:8px 0; }
-  #qr img { width:180px; height:180px; image-rendering:pixelated; }
-  .specs { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
-  .pill { background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; }
-  .note { font-size:12px; color:var(--muted); margin-top:18px; }
-  .no-ar { display:none; font-size:13px; color:var(--muted); text-align:center; margin-top:8px; }
+  h1 { font-size:28px; line-height:1.15; margin:0 0 8px; }
+  .lead { color:var(--muted); font-size:15px; line-height:1.5; margin:0 0 20px; }
+  .label { font-size:13px; font-weight:600; margin:0 0 10px; display:flex; justify-content:space-between; }
+  .label span { font-weight:400; color:var(--muted); }
+  .sizes { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:18px; }
+  .size { border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:10px 0 8px; cursor:pointer; text-align:center; font:inherit; color:var(--ink); transition:border-color .15s, background .15s; }
+  .size b { display:block; font-size:17px; }
+  .size small { font-size:11px; color:var(--muted); }
+  .size[aria-pressed="true"] { border-color:var(--ink); background:#faf9f7; }
+  .size:focus-visible, .cta:focus-visible, .switch input:focus-visible + .track { outline:3px solid #6aa0ff; outline-offset:2px; }
+
+  .dims { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:12px; }
+  .dims div { padding:10px 12px; border-right:1px solid var(--line); }
+  .dims div:last-child { border-right:0; }
+  .dims small { display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .dims b { font-size:16px; }
+  .dims i { font-style:normal; font-size:12px; color:var(--muted); margin-left:4px; }
+  .fit { font-size:13px; color:var(--muted); background:#f7f6f4; border-radius:10px; padding:10px 12px; margin:0 0 18px; line-height:1.45; }
+  .fit strong { color:var(--ink); }
+
+  .row { display:flex; align-items:center; justify-content:space-between; margin:0 0 20px; font-size:14px; }
+  .switch { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+  .switch input { position:absolute; opacity:0; width:1px; height:1px; }
+  .track { width:44px; height:26px; background:#cfcfd6; border-radius:999px; position:relative; transition:background .2s; }
+  .track::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+  .switch input:checked + .track { background:var(--ink); }
+  .switch input:checked + .track::after { transform:translateX(18px); }
+
+  .cta { width:100%; border:0; border-radius:14px; background:var(--accent); color:var(--accent-ink); font:600 16px/1 inherit; font-family:inherit; padding:17px 18px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 22px rgba(180,20,30,.28); }
+  .cta svg { width:20px; height:20px; }
+  .cta-note { font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0; }
+
+  .qr { display:none; margin-top:18px; border-top:1px solid var(--line); padding-top:18px; text-align:center; }
+  .qr.show { display:block; }
+  .qr img { width:168px; height:168px; image-rendering:pixelated; }
+  .qr p { font-size:13px; color:var(--muted); margin:8px 0 0; line-height:1.45; }
+
+  .steps { max-width:1240px; margin:0 auto; padding:0 24px 56px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .step .n { width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:700; margin-bottom:10px; }
+  .step h3 { margin:0 0 6px; font-size:15px; }
+  .step p { margin:0; font-size:14px; color:var(--muted); line-height:1.5; }
+  .disclaimer { max-width:1240px; margin:-36px auto 40px; padding:0 24px; font-size:12px; color:var(--muted); }
+
+  /* AR prompt shown by model-viewer while it looks for the wall */
+  .ar-prompt { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); background:rgba(0,0,0,.72); color:#fff; padding:12px 16px; border-radius:14px; font-size:15px; text-align:center; max-width:80vw; line-height:1.4; }
+  .ar-prompt .phone { display:block; margin:0 auto 6px; width:28px; height:44px; border:2px solid #fff; border-radius:6px; animation:sweep 2s ease-in-out infinite; }
+  @keyframes sweep { 0%,100% { transform:translateX(-22px) rotate(-6deg); } 50% { transform:translateX(22px) rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .ar-prompt .phone { animation:none; } }
+
+  @media (max-width:900px) {
+    .layout { grid-template-columns:1fr; padding:0 14px 120px; gap:14px; }
+    .top { padding:12px 14px; }
+    model-viewer { height:52vh; }
+    .panel { position:static; padding:18px; }
+    h1 { font-size:24px; }
+    .steps { grid-template-columns:1fr; padding:0 14px 140px; }
+    .disclaimer { margin:-120px auto 140px; padding:0 14px; }
+    .cta-bar { position:fixed; left:0; right:0; bottom:0; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); z-index:5; }
+    .panel .cta, .panel .cta-note { display:none; }
+  }
+  @media (min-width:901px) { .cta-bar { display:none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <p class="eyebrow">Marketing Lab · Prototype</p>
-  <h1>See it on your wall</h1>
-  <p class="lead">Place a true to scale electric fireplace on your own wall with your phone camera. No app needed: it runs in the phone browser.</p>
+<header class="top">
+  <span class="brand">Marketing Lab</span>
+  <span class="tag">Prototype</span>
+</header>
 
-  <div class="grid">
-    <div>
-      <model-viewer id="mv" src="fireplace-demo.glb" alt="Demo 50 inch wall mount electric fireplace"
-        ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
-        camera-controls touch-action="pan-y" shadow-intensity="0.8" exposure="1.1"
-        camera-orbit="0deg 82deg 2.1m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 3.5m"
-        interaction-prompt="auto">
-        <button slot="ar-button" class="ar-btn">View on your wall</button>
-      </model-viewer>
-      <p class="no-ar" id="noAr">Open this page on your phone to place it on your wall.</p>
-      <div class="specs">
-        <span class="pill">50 in wide</span><span class="pill">21 in tall</span><span class="pill">5.5 in deep</span><span class="pill">Wall mount</span>
-      </div>
+<main class="layout">
+  <section class="stage" aria-label="3D view">
+    <model-viewer id="mv" src="fp-50-dims.glb" alt="Wall mount electric fireplace, 3D view"
+      ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
+      camera-controls touch-action="pan-y" environment-image="neutral" exposure="1.05"
+      shadow-intensity="0.6" camera-orbit="0deg 86deg auto" min-camera-orbit="-60deg 60deg auto" max-camera-orbit="60deg 100deg auto"
+      interaction-prompt="none">
+      <button slot="ar-button" hidden></button>
+      <div slot="progress-bar"></div>
+      <div slot="ar-prompt" class="ar-prompt"><span class="phone" aria-hidden="true"></span>Point at a plain wall and move your phone slowly side to side</div>
+    </model-viewer>
+    <div class="progress" id="progress"></div>
+    <div class="stage-chip" id="chip">50 in · real size</div>
+    <div class="stage-hint">Drag to rotate</div>
+  </section>
+
+  <aside class="panel">
+    <p class="eyebrow">Linear electric fireplace</p>
+    <h1>See it on your wall</h1>
+    <p class="lead">Pick a size and place it on your own wall at real scale with your phone camera. No app needed.</p>
+
+    <p class="label">Width <span id="sizeNote">50 in selected</span></p>
+    <div class="sizes" role="group" aria-label="Fireplace width">
+      <button class="size" data-w="42" data-h="20" aria-pressed="false"><b>42"</b><small>107 cm</small></button>
+      <button class="size" data-w="50" data-h="21" aria-pressed="true"><b>50"</b><small>127 cm</small></button>
+      <button class="size" data-w="60" data-h="21" aria-pressed="false"><b>60"</b><small>152 cm</small></button>
+      <button class="size" data-w="74" data-h="21" aria-pressed="false"><b>74"</b><small>188 cm</small></button>
+      <button class="size" data-w="100" data-h="21" aria-pressed="false"><b>100"</b><small>254 cm</small></button>
     </div>
 
-    <div style="display:grid; gap:20px; align-content:start;">
-      <div class="card qr-card">
-        <h2>Try it on your phone</h2>
-        <div id="qr"></div>
-        <p>Scan with your phone camera, then tap <strong>View on your wall</strong>.</p>
-      </div>
-      <div class="card">
-        <h2>How it works</h2>
-        <ol>
-          <li>Tap <strong>View on your wall</strong>.</li>
-          <li>Point the camera at a wall and move the phone slowly so it detects the surface.</li>
-          <li>The fireplace appears at its real size. Drag it to move it.</li>
-        </ol>
-      </div>
+    <div class="dims" aria-live="polite">
+      <div><small>Width</small><b id="dW">50 in</b><i id="dWc">127 cm</i></div>
+      <div><small>Height</small><b id="dH">21 in</b><i id="dHc">53 cm</i></div>
+      <div><small>Depth</small><b>5.5 in</b><i>14 cm</i></div>
     </div>
-  </div>
+    <p class="fit" id="fit">You need a clear wall at least <strong>62 in</strong> wide (6 in of space on each side).</p>
 
-  <p class="note">Demo model for internal review. Not a real product: shape, size and flame are placeholders.</p>
+    <div class="row">
+      <span>Show measurements on the model</span>
+      <label class="switch"><input type="checkbox" id="dimsToggle" checked aria-label="Show measurements on the model"><span class="track"></span></label>
+    </div>
+
+    <button class="cta" id="ctaPanel" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg>
+      <span class="ctaText">View the 50" on your wall</span>
+    </button>
+    <p class="cta-note">Real size is locked, so what you see is what fits.</p>
+
+    <div class="qr" id="qr">
+      <div id="qrImg"></div>
+      <p>Scan with your phone camera to open this page, then tap <strong>View on your wall</strong>.</p>
+    </div>
+  </aside>
+</main>
+
+<section class="steps" aria-label="How it works">
+  <div class="step"><div class="n">1</div><h3>Find the wall</h3><p>Stand 6 to 8 feet back. Point at a plain, well lit wall and move the phone slowly side to side until the fireplace appears.</p></div>
+  <div class="step"><div class="n">2</div><h3>Place it</h3><p>Tap the wall where you want it. To move it, drag with one finger along the wall. It stays at real size.</p></div>
+  <div class="step"><div class="n">3</div><h3>Compare sizes</h3><p>Go back, choose another width and try again. The measurements on the model help you check the fit.</p></div>
+</section>
+<p class="disclaimer">Prototype for internal review. The fireplace is a generic placeholder, not a real product. Shape, sizes and flame are illustrative.</p>
+
+<div class="cta-bar">
+  <button class="cta" id="ctaBar" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg>
+    <span class="ctaText">View the 50" on your wall</span>
+  </button>
 </div>
+
 <script>
-  (function(){
-    var el = document.getElementById('qr');
-    if (window.qrcode && el) {
-      var q = qrcode(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
-      el.innerHTML = q.createImgTag(6, 8);
-    }
-    var mv = document.getElementById('mv');
-    mv.addEventListener('load', function(){
-      if (!mv.canActivateAR) document.getElementById('noAr').style.display = 'block';
-    });
-  })();
+(function () {
+  var mv = document.getElementById('mv');
+  var state = { w: 50, h: 21, dims: true };
+  var cm = function (inch) { return Math.round(inch * 2.54) + ' cm'; };
+
+  function render() {
+    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + '.glb';
+    if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
+    document.getElementById('dW').textContent = state.w + ' in';
+    document.getElementById('dWc').textContent = cm(state.w);
+    document.getElementById('dH').textContent = state.h + ' in';
+    document.getElementById('dHc').textContent = cm(state.h);
+    document.getElementById('chip').textContent = state.w + ' in · real size';
+    document.getElementById('sizeNote').textContent = state.w + ' in selected';
+    document.getElementById('fit').innerHTML = 'You need a clear wall at least <strong>' + (state.w + 12) + ' in</strong> wide (6 in of space on each side).';
+    document.querySelectorAll('.ctaText').forEach(function (el) { el.textContent = 'View the ' + state.w + '" on your wall'; });
+    document.querySelectorAll('.size').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.w === state.w)); });
+  }
+
+  document.querySelectorAll('.size').forEach(function (b) {
+    b.addEventListener('click', function () { state.w = +b.dataset.w; state.h = +b.dataset.h; render(); });
+  });
+  document.getElementById('dimsToggle').addEventListener('change', function (e) { state.dims = e.target.checked; render(); });
+
+  var bar = document.getElementById('progress');
+  mv.addEventListener('progress', function (e) {
+    var p = e.detail.totalProgress;
+    bar.style.opacity = p >= 1 ? 0 : 1;
+    bar.style.width = (p * 100) + '%';
+  });
+
+  function goAR() {
+    if (mv.canActivateAR) { mv.activateAR(); return; }
+    var qr = document.getElementById('qr');
+    qr.classList.add('show');
+    qr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('ctaPanel').addEventListener('click', goAR);
+  document.getElementById('ctaBar').addEventListener('click', goAR);
+
+  mv.addEventListener('ar-status', function (e) {
+    if (e.detail.status === 'failed') alertBox('This phone could not start the camera view. Try Chrome on Android or Safari on iPhone.');
+  });
+  function alertBox(msg) {
+    var n = document.createElement('p'); n.className = 'fit'; n.textContent = msg;
+    document.querySelector('.panel').appendChild(n);
+  }
+
+  if (window.qrcode) {
+    var q = qrcode(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
+    document.getElementById('qrImg').innerHTML = q.createImgTag(6, 8);
+  }
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('qr').classList.add('show');
+
+  // warm the cache for the other sizes so switching feels instant
+  window.addEventListener('load', function () {
+    [42, 60, 74, 100].forEach(function (w) { fetch('fp-' + w + '-dims.glb').catch(function () {}); });
+  });
+  render();
+})();
 </script>
 </body>
 </html>
