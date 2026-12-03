@@ -59,6 +59,16 @@
 
   .cta { width:100%; border:0; border-radius:14px; background:var(--accent); color:var(--accent-ink); font:600 16px/1 inherit; font-family:inherit; padding:17px 18px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 22px rgba(180,20,30,.28); }
   .cta svg { width:20px; height:20px; }
+  .q { margin:0 0 18px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .opt { border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:12px; cursor:pointer; text-align:left; font:inherit; color:var(--ink); }
+  .opt b { display:block; font-size:14px; margin-bottom:3px; }
+  .opt small { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .opt[aria-pressed="true"], .hbtn[aria-pressed="true"] { border-color:var(--ink); background:#faf9f7; }
+  .hrow { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .hbtn { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:9px 0; cursor:pointer; font:600 14px inherit; font-family:inherit; color:var(--ink); }
+  .hidden { display:none !important; }
+  .cta[disabled] { background:#c9c9cf; box-shadow:none; cursor:not-allowed; }
   .cta-note { font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0; }
 
   .qr { display:none; margin-top:18px; border-top:1px solid var(--line); padding-top:18px; text-align:center; }
@@ -118,7 +128,7 @@
   <aside class="panel">
     <p class="eyebrow">Linear electric fireplace</p>
     <h1>See it on your wall</h1>
-    <p class="lead">Pick a size and place it on your own wall at real scale with your phone camera. No app needed.</p>
+    <p class="lead">Answer three quick questions and place it in your room at real scale with your phone camera. No app needed.</p>
 
     <p class="label">Width <span id="sizeNote">50 in selected</span></p>
     <div class="sizes" role="group" aria-label="Fireplace width">
@@ -141,11 +151,30 @@
       <label class="switch"><input type="checkbox" id="dimsToggle" checked aria-label="Show measurements on the model"><span class="track"></span></label>
     </div>
 
+    <div class="q">
+      <p class="label">How do you want to place it? <span>required</span></p>
+      <div class="opts" role="group" aria-label="Placement">
+        <button class="opt" data-place="floor" aria-pressed="false"><b>From the floor</b><small>Most accurate. You choose the height and slide it to the wall.</small></button>
+        <button class="opt" data-place="wall" aria-pressed="false"><b>On the wall</b><small>Sticks to the wall. Needs a wall with some texture or detail.</small></button>
+      </div>
+    </div>
+    <div class="q hidden" id="hq">
+      <p class="label">Height from the floor to the bottom of the fireplace <span>required</span></p>
+      <div class="hrow" role="group" aria-label="Mounting height">
+        <button class="hbtn" data-h="0" aria-pressed="false">0"</button>
+        <button class="hbtn" data-h="12" aria-pressed="false">12"</button>
+        <button class="hbtn" data-h="24" aria-pressed="false">24"</button>
+        <button class="hbtn" data-h="36" aria-pressed="false">36"</button>
+        <button class="hbtn" data-h="48" aria-pressed="false">48"</button>
+        <button class="hbtn" data-h="60" aria-pressed="false">60"</button>
+      </div>
+    </div>
+
     <button class="cta" id="ctaPanel" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg>
       <span class="ctaText">View the 50" on your wall</span>
     </button>
-    <p class="cta-note">Real size is locked, so what you see is what fits.</p>
+    <p class="cta-note">Real size is locked. On iPhone, check it says 100%.</p>
 
     <div class="qr" id="qr">
       <div id="qrImg"></div>
@@ -155,8 +184,8 @@
 </main>
 
 <section class="steps" aria-label="How it works">
-  <div class="step"><div class="n">1</div><h3>Find the wall</h3><p>Stand 6 to 8 feet back. Point at a plain, well lit wall and move the phone slowly side to side until the fireplace appears.</p></div>
-  <div class="step"><div class="n">2</div><h3>Place it</h3><p>Tap the wall where you want it. To move it, drag with one finger along the wall. It stays at real size.</p></div>
+  <div class="step"><div class="n">1</div><h3>Find the surface</h3><p id="s1">Stand 6 to 8 feet back. Point at a plain, well lit wall and move the phone slowly side to side until the fireplace appears.</p></div>
+  <div class="step"><div class="n">2</div><h3>Place it</h3><p id="s2">Tap the wall where you want it. To move it, drag with one finger along the wall. It stays at real size.</p></div>
   <div class="step"><div class="n">3</div><h3>Compare sizes</h3><p>Go back, choose another width and try again. The measurements on the model help you check the fit.</p></div>
 </section>
 <p class="disclaimer">Prototype for internal review. The fireplace is a generic placeholder, not a real product. Shape, sizes and flame are illustrative.</p>
@@ -171,11 +200,13 @@
 <script>
 (function () {
   var mv = document.getElementById('mv');
-  var state = { w: 50, h: 21, dims: true };
+  var state = { w: 50, h: 21, dims: true, place: null, mount: null };
   var cm = function (inch) { return Math.round(inch * 2.54) + ' cm'; };
 
   function render() {
-    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + '.glb?v=5';
+    var suffix = (state.place === 'floor' && state.mount !== null) ? '-h' + state.mount : '';
+    var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + suffix + '.glb?v=6';
+    mv.setAttribute('ar-placement', state.place === 'floor' ? 'floor' : 'wall');
     if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
     document.getElementById('dW').textContent = state.w + ' in';
     document.getElementById('dWc').textContent = cm(state.w);
@@ -184,12 +215,26 @@
     document.getElementById('chip').textContent = state.w + ' in · real size';
     document.getElementById('sizeNote').textContent = state.w + ' in selected';
     document.getElementById('fit').innerHTML = 'You need a clear wall at least <strong>' + (state.w + 12) + ' in</strong> wide (6 in of space on each side).';
-    document.querySelectorAll('.ctaText').forEach(function (el) { el.textContent = 'View the ' + state.w + '" on your wall'; });
+    var ready = state.place === 'wall' || (state.place === 'floor' && state.mount !== null);
+    var msg = !state.place ? 'Choose how to place it' : (!ready ? 'Choose the height' : 'View the ' + state.w + '" in your room');
+    document.querySelectorAll('.ctaText').forEach(function (el) { el.textContent = msg; });
+    document.querySelectorAll('.cta').forEach(function (b) { b.disabled = !ready; });
+    document.getElementById('hq').classList.toggle('hidden', state.place !== 'floor');
+    document.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.place === state.place)); });
+    document.querySelectorAll('.hbtn').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.h === state.mount)); });
+    document.getElementById('s1').textContent = state.place === 'wall' ? 'Stand about 3 feet from the wall. Point at a spot with texture or detail and move the phone slowly until the fireplace snaps to the wall and casts a shadow.' : 'Point at the floor near the wall and move the phone slowly until the fireplace lands with a shadow. On iPhone you feel a small vibration.';
+    document.getElementById('s2').textContent = state.place === 'wall' ? 'Drag with one finger to move it along the wall. If it floats without a shadow, the size is not reliable: tap the cube icon and try again.' : 'Drag it with one finger until its back touches the wall. The dark strip on the floor marks where the wall should be.';
     document.querySelectorAll('.size').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.w === state.w)); });
   }
 
   document.querySelectorAll('.size').forEach(function (b) {
     b.addEventListener('click', function () { state.w = +b.dataset.w; state.h = +b.dataset.h; render(); });
+  });
+  document.querySelectorAll('.opt').forEach(function (b) {
+    b.addEventListener('click', function () { state.place = b.dataset.place; render(); });
+  });
+  document.querySelectorAll('.hbtn').forEach(function (b) {
+    b.addEventListener('click', function () { state.mount = +b.dataset.h; render(); });
   });
   document.getElementById('dimsToggle').addEventListener('change', function (e) { state.dims = e.target.checked; render(); });
 
