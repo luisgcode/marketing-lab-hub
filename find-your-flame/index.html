@@ -63,12 +63,12 @@
   <section class="quiz" id="quiz">
     <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
     <h1 id="q">Which style fits your space?</h1>
-    <p class="sub" id="qs">Round 1 of 3 · Tap the flame you like more</p>
+    <p class="sub" id="qs"></p>
     <div class="pair">
       <button class="opt" data-i="0" aria-label="Choose the left flame"><video muted loop playsinline autoplay preload="auto"></video><span class="pick">This one</span></button>
       <button class="opt" data-i="1" aria-label="Choose the right flame"><video muted loop playsinline autoplay preload="auto"></video><span class="pick">This one</span></button>
     </div>
-    <p class="hint">No reading needed. Just trust your eyes.</p>
+    <p class="hint">Every flame shown is filmed from a real Dimplex fireplace. All of them let you adjust color and brightness.</p>
   </section>
 
   <section class="result" id="result" aria-live="polite">
@@ -95,68 +95,71 @@
 <script>
 (function () {
   var F = {
-    ignite:      { name: 'Ignite',      file: '../flames/ignite.mp4',      chips: ['Linear', 'Bright and crisp', 'Realistic logs'], text: 'You like a clean, modern look with a bright flame that fills a wide wall. Ignite gives you a crisp linear flame over glowing logs and embers.' },
+    ignite:      { name: 'Ignite',      file: '../flames/ignite.mp4',      chips: ['Linear', 'Wide walls', 'Realistic logs'], text: 'You like a clean, modern look with a flame that fills a wide wall. Ignite gives you a crisp linear flame over glowing logs and embers.' },
     revillusion: { name: 'Revillusion', file: '../flames/revillusion.mp4', chips: ['Traditional', '3D depth', 'Crackling sound'], text: 'You are drawn to the classic fire: stacked logs, glowing embers and the sound of crackling wood. Revillusion brings the traditional hearth, with depth that changes as you move.' },
     optimyst:    { name: 'Optimyst',    file: '../flames/optimyst.mp4',    chips: ['Water mist', 'Real volume', 'Flame and smoke'], text: 'You want a flame you can almost touch. Optimyst lights a fine water mist from below, so the flame and the smoke have real volume.' },
-    vital:       { name: 'Vital',       file: '../flames/vital.mp4',       chips: ['Linear', 'Color modes', 'Log bed'], text: 'You like to set the mood. Vital pairs a linear flame over a log bed with color modes for every room and moment.' }
+    vital:       { name: 'Vital',       file: '../flames/vital.mp4',       chips: ['Linear', 'Bright', 'Log bed'], text: 'You want a bright, simple linear flame over a log bed that works in almost any room.' }
   };
   var ROUNDS = [
-    { q: 'Which style fits your space?', pair: ['ignite', 'revillusion'], labels: ['Modern linear', 'Classic log fire'] },
-    { q: 'Which flame effect do you prefer?', pair: ['vital', 'optimyst'], labels: ['Light and color', 'Mist with real volume'] },
+    { q: 'Which style fits your space?',            pair: ['ignite', 'revillusion'], labels: ['Modern linear', 'Classic log fire'] },
+    { q: 'Where would it go?',                      pair: ['ignite', 'revillusion'], labels: ['Built into a wide wall', 'Inside an existing fireplace'] },
+    { q: 'Which flame effect do you prefer?',       pair: ['vital', 'optimyst'],     labels: ['Bright and crisp', 'Mist with real volume'] },
+    { q: 'Do you want to hear it?',                 pair: ['revillusion', 'vital'],  labels: ['Yes, real crackling', 'No, keep it silent'] },
+    { q: 'What matters more to you?',               pair: ['optimyst', 'ignite'],    labels: ['Most realistic up close', 'Big visual impact'] },
     { q: 'Last one: which would you live with every day?', pair: null }
   ];
-  var winners = [], round = 0, locked = false;
+  var score = {}, round = 0, locked = false, picks = [];
   var opts = document.querySelectorAll('.opt');
+  var dotsEl = document.querySelector('.dots');
+  dotsEl.innerHTML = ROUNDS.map(function () { return '<span class="dot"></span>'; }).join('');
 
+  function top2() {
+    return Object.keys(F).sort(function (a, b) { return (score[b] || 0) - (score[a] || 0); }).slice(0, 2);
+  }
   function show() {
-    var pair = ROUNDS[round].pair || winners.slice(0, 2);
-    ROUNDS[round].current = pair;
-    document.getElementById('q').textContent = ROUNDS[round].q;
-    document.getElementById('qs').textContent = 'Round ' + (round + 1) + ' of 3 · Tap the one you prefer';
+    var r = ROUNDS[round];
+    var pair = r.pair || top2();
+    r.current = pair;
+    document.getElementById('q').textContent = r.q;
+    document.getElementById('qs').textContent = 'Question ' + (round + 1) + ' of ' + ROUNDS.length + ' · Tap the one you prefer';
     document.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('on', i <= round); });
     opts.forEach(function (o, i) {
       o.classList.remove('chosen', 'lost');
       var v = o.querySelector('video');
-      v.src = F[pair[i]].file; v.load(); v.play().catch(function () {});
-      o.querySelector('.pick').textContent = ROUNDS[round].labels ? ROUNDS[round].labels[i] : F[pair[i]].name;
+      if (v.getAttribute('src') !== F[pair[i]].file) { v.src = F[pair[i]].file; v.load(); }
+      v.play().catch(function () {});
+      o.querySelector('.pick').textContent = r.labels ? r.labels[i] : F[pair[i]].name;
     });
     locked = false;
   }
-
   opts.forEach(function (o, i) {
     o.addEventListener('click', function () {
       if (locked) return; locked = true;
-      var pair = ROUNDS[round].current;
-      winners.push(pair[i]);
+      var r = ROUNDS[round], k = r.current[i];
+      score[k] = (score[k] || 0) + (r.pair ? 1 : 2);
+      picks.push(r.labels ? r.labels[i] : F[k].name);
       o.classList.add('chosen'); opts[1 - i].classList.add('lost');
-      setTimeout(function () {
-        round++;
-        if (round < ROUNDS.length) show(); else finish();
-      }, 650);
+      setTimeout(function () { round++; if (round < ROUNDS.length) show(); else finish(); }, 600);
     });
   });
-
   function finish() {
-    var w = winners[2], f = F[w];
+    var w = top2()[0], f = F[w];
     document.getElementById('quiz').classList.add('hide');
-    var r = document.getElementById('result'); r.classList.add('show');
+    document.getElementById('result').classList.add('show');
     var hv = document.getElementById('heroV'); hv.src = f.file; hv.load(); hv.play().catch(function () {});
     document.getElementById('rName').textContent = f.name;
-    document.getElementById('rText').textContent = f.text;
+    document.getElementById('rText').textContent = f.text + ' Like every Dimplex flame, you can adjust its color and brightness to your taste.';
     document.getElementById('rChips').innerHTML = f.chips.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('');
     document.getElementById('aModelsSub').textContent = 'with the ' + f.name + ' flame';
-    var other = winners[0] === w ? winners[1] : winners[0];
-    document.getElementById('rPath').textContent = 'Your picks: ' + F[winners[0]].name + ', then ' + F[winners[1]].name + ', and in the final ' + f.name + ' over ' + F[other].name + '.';
+    document.getElementById('rPath').textContent = 'Your picks: ' + picks.join(' · ');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-
   document.getElementById('again').addEventListener('click', function () {
-    winners = []; round = 0;
+    score = {}; picks = []; round = 0;
     document.getElementById('result').classList.remove('show');
     document.getElementById('quiz').classList.remove('hide');
     show();
   });
-
   show();
 })();
 </script>
