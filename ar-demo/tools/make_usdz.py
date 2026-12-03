@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 gen = {"__name__": "gen", "__file__": os.path.join(HERE, "make_v2.py")}
 exec(open(os.path.join(HERE, "make_v2.py"), encoding="utf8").read(), gen)
 MATS = gen["MATS"]
-frames = sorted(glob.glob(os.path.join(FRAMES, "f_*.jpg")))
+frames = sorted(glob.glob(os.path.join(FRAMES, "f_*.jpg")))[:1]  # iPhone: one clean real frame (flipbook stacked frames glitch in Quick Look)
 N = len(frames)
 STEP = 2.4  # timecodes per frame at 24 tc/s -> 10 fps
 
@@ -107,6 +107,11 @@ def build_usdz(width_in, height_in, dims, floor, usdz_path):
         shutil.copy(f, os.path.join(work, fn))
         xf = UsdGeom.Xform.Define(stage, f"/Root/Flame/f{k:02d}")
         xf.AddTranslateOp().Set(Gf.Vec3d(cx, cy, z + 0.0002 * k))
+        if N == 1:
+            g = mesh(stage, f"/Root/Flame/f{k:02d}/plane", quad_p, quad_n, quad_uv, [0, 1, 2, 0, 2, 3])
+            m = mat_for(stage, f"/Root/Looks/flame{k:02d}", {"pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 1}}, tex=fn, emissive_tex=True, black_diffuse=True)
+            UsdShade.MaterialBindingAPI.Apply(g.GetPrim()).Bind(m)
+            continue
         sc = xf.AddScaleOp()
         on, off = Gf.Vec3f(1, 1, 1), Gf.Vec3f(1e-4, 1e-4, 1e-4)
         t0, t1 = k * STEP, (k + 1) * STEP
