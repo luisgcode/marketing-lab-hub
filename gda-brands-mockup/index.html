@@ -7,49 +7,51 @@
 <meta name="robots" content="noindex" />
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
 <style>
-  :root { --blue:#0057b8; --red:#d7324f; --ink:#2d2d2d; --muted:#6b6b6b; --line:#e3e3e3; --bg:#f6f6f6; }
+  :root { --blue:#0057b8; --blue-d:#00438f; --red:#d7324f; --ink:#1f2328; --muted:#5f6670; --line:#e6e8eb; --bg:#f4f5f7; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; color:var(--ink); background:#fff; }
-  a { color:inherit; }
-  /* site header (simplified) */
-  .site { border-bottom:1px solid var(--line); }
-  .site .in { max-width:1240px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; }
-  .site img { height:34px; }
-  .site nav { display:flex; gap:26px; font-size:14px; font-weight:600; }
-  .site nav a { text-decoration:none; }
-  .site nav a.on { color:var(--blue); }
-  /* slim title bar, same pattern as the three brand sites */
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; }
+
+  .site { background:#fff; border-bottom:1px solid var(--line); }
+  .site .in { max-width:1240px; margin:0 auto; padding:14px 28px; display:flex; align-items:center; justify-content:space-between; }
+  .site img { height:32px; display:block; }
+  .site nav { display:flex; gap:28px; font-size:14px; font-weight:600; color:#3a3f45; }
+  .site nav a.on { color:var(--blue); box-shadow:inset 0 -2px 0 var(--blue); padding-bottom:6px; }
+
   .bar { background:var(--blue); color:#fff; }
-  .bar .in { max-width:1240px; margin:0 auto; padding:18px 24px; display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; }
-  .bar h1 { margin:0; font-size:26px; font-weight:700; }
+  .bar .in { max-width:1240px; margin:0 auto; padding:20px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .bar h1 { margin:0; font-size:28px; font-weight:700; letter-spacing:-.01em; }
   .bar .crumb { font-size:13px; opacity:.85; }
-  .bar .crumb a { text-decoration:none; }
-  .intro { max-width:1240px; margin:0 auto; padding:26px 24px 6px; color:var(--muted); font-size:16px; }
-  .intro b { color:var(--ink); }
-  /* three brands side by side */
-  .brands { max-width:1240px; margin:0 auto; padding:18px 24px 56px; display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
-  .brand { padding:8px 28px 10px; border-left:1px solid var(--line); display:flex; flex-direction:column; }
-  .brand:first-child { border-left:0; padding-left:0; }
-  .brand:last-child { padding-right:0; }
-  .logo { height:84px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
-  .logo img { max-height:46px; max-width:220px; }
-  .logo .word { font-size:34px; font-weight:800; letter-spacing:.5px; color:#c8102e; }
-  .what { text-align:center; color:var(--muted); font-size:14px; line-height:1.45; min-height:62px; margin:0 0 16px; }
-  .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:auto; }
-  .btn { display:flex; flex-direction:column; justify-content:center; min-height:82px; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:var(--bg); text-decoration:none; font-weight:700; font-size:15px; line-height:1.25; transition:border-color .15s, background .15s; }
-  .btn small { font-weight:400; font-size:12px; color:var(--muted); margin-top:4px; }
-  .btn:hover { border-color:var(--blue); background:#fff; }
-  .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
-  .btn.primary small { color:#d6e6fa; }
-  .btn:focus-visible { outline:3px solid var(--red); outline-offset:2px; }
-  .help { max-width:1240px; margin:0 auto 48px; padding:0 24px; }
-  .help div { background:var(--bg); border-left:4px solid var(--red); padding:16px 18px; font-size:15px; }
-  @media (max-width:860px) {
-    .brands { grid-template-columns:1fr; gap:28px; }
-    .brand { border-left:0; padding:0; border-top:1px solid var(--line); padding-top:22px; }
-    .brand:first-child { border-top:0; padding-top:0; }
-    .site nav { display:none; }
-  }
+
+  .wrap { max-width:1240px; margin:0 auto; padding:34px 28px 64px; }
+  .lead { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:26px; }
+  .lead .ic { width:40px; height:40px; border-radius:50%; background:#e8f0fb; color:var(--blue); display:grid; place-items:center; flex:none; }
+  .lead p { margin:0; font-size:15px; color:var(--muted); line-height:1.45; }
+  .lead b { color:var(--ink); font-weight:700; }
+
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06); transition:transform .2s, box-shadow .2s; }
+  .card:hover { transform:translateY(-3px); box-shadow:0 2px 4px rgba(16,24,40,.06), 0 16px 36px rgba(16,24,40,.10); }
+  .photo { aspect-ratio:16/9; background:#ddd center/cover no-repeat; }
+  .logo { height:96px; margin:-48px 22px 0; background:#fff; border-radius:14px; box-shadow:0 6px 18px rgba(16,24,40,.12); display:flex; align-items:center; justify-content:center; padding:0 22px; position:relative; }
+  .logo img, .logo svg { max-height:44px; max-width:100%; width:auto; height:44px; display:block; }
+  .body { padding:18px 22px 22px; display:flex; flex-direction:column; flex:1; }
+  .what { margin:0 0 18px; color:var(--muted); font-size:14.5px; line-height:1.5; text-align:center; min-height:44px; }
+  .go { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--blue); color:#fff; font-weight:700; font-size:15px; padding:14px 16px; border-radius:12px; transition:background .15s; }
+  .go:hover { background:var(--blue-d); }
+  .links { list-style:none; margin:14px 0 0; padding:0; border-top:1px solid var(--line); }
+  .links a { display:flex; align-items:center; gap:12px; padding:13px 2px; border-bottom:1px solid var(--line); font-weight:600; font-size:14.5px; }
+  .links li:last-child a { border-bottom:0; }
+  .links .i { width:32px; height:32px; border-radius:9px; background:var(--bg); display:grid; place-items:center; color:var(--blue); flex:none; }
+  .links .t { flex:1; }
+  .links .t small { display:block; font-weight:400; font-size:12.5px; color:var(--muted); margin-top:1px; }
+  .links .arr { color:#a6adb5; transition:transform .15s, color .15s; }
+  .links a:hover .arr { transform:translateX(3px); color:var(--blue); }
+  .links a:hover .t { color:var(--blue); }
+  a:focus-visible { outline:3px solid var(--red); outline-offset:2px; border-radius:10px; }
+  svg.s { width:18px; height:18px; }
+
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } .site nav { display:none; } }
 </style>
 </head>
 <body>
@@ -60,42 +62,58 @@
 
 <section class="bar"><div class="in">
   <h1>Our brands</h1>
-  <span class="crumb"><a href="#">Home</a> › Our brands</span>
+  <span class="crumb">Home › Our brands</span>
 </div></section>
 
-<p class="intro"><b>Not sure which brand you have?</b> Check the label on your unit, then pick your brand below.</p>
+<div class="wrap">
+  <div class="lead">
+    <div class="ic"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></div>
+    <p><b>Not sure which brand you have?</b> The brand name is on the label of your unit, usually on the side or behind the front grille.</p>
+  </div>
 
-<main class="brands">
-  <article class="brand">
-    <div class="logo"><img src="https://www.dimplex.com/sites/g/files/emiian436/files/2026-02/logo-dimplex.png" alt="Dimplex"></div>
-    <p class="what">Electric fireplaces, heating and air treatment.</p>
-    <div class="btns">
-      <a class="btn primary" href="https://www.dimplex.com/en-ca">Discover Dimplex<small>dimplex.com</small></a>
-      <a class="btn" href="https://www.dimplex.com/en-ca/support/register-your-product">Register your Dimplex product<small>Warranty</small></a>
-      <a class="btn" href="https://www.dimplex.com/en-ca/contact-us">Customer service<small>Help with your unit</small></a>
-      <a class="btn" href="https://www.dimplex.com/en-ca/replacement-parts">Replacement parts<small>Find the right part</small></a>
-    </div>
-  </article>
-  <article class="brand">
-    <div class="logo"><img src="https://www.cadetheat.com/sites/g/files/emiian441/files/2021-06/Cadet_logo_Fixed.png" alt="Cadet"></div>
-    <p class="what">Wall, baseboard, garage and outdoor heaters and thermostats, built in Vancouver, Washington.</p>
-    <div class="btns">
-      <a class="btn primary" href="https://www.cadetheat.com/en-us">Discover Cadet<small>cadetheat.com</small></a>
-      <a class="btn" href="https://www.cadetheat.com/en-us/register-your-product">Register your Cadet product<small>Warranty</small></a>
-      <a class="btn" href="https://www.cadetheat.com/en-us/support/contact-us">Customer service<small>Help with your unit</small></a>
-      <a class="btn" href="https://www.cadetheat.com/en-us/replacement-parts">Replacement parts<small>Find the right part</small></a>
-    </div>
-  </article>
-  <article class="brand">
-    <div class="logo"><span class="word">CONVECTAIR</span></div>
-    <p class="what">Convection heaters and heat pumps designed in Canada for harsh winters.</p>
-    <div class="btns">
-      <a class="btn primary" href="https://www.convectair.ca/en-ca">Discover Convectair<small>convectair.ca</small></a>
-      <a class="btn" href="https://www.convectair.ca/en-ca/support/register-your-product">Register your Convectair product<small>Warranty</small></a>
-      <a class="btn" href="https://www.convectair.ca/en-ca/support/contact-us">Customer service<small>Help with your unit</small></a>
-      <a class="btn" href="https://www.convectair.ca/en-ca/support/contact-us">Replacement parts<small>Find the right part</small></a>
-    </div>
-  </article>
-</main>
+  <div class="grid">
+    <article class="card">
+      <div class="photo" style="background-image:url(https://www.glendimplexamericas.com/sites/g/files/emiian456/files/2021-06/G04_Dimplex_690x510.jpg)"></div>
+      <div class="logo"><img src="https://www.dimplex.com/sites/g/files/emiian436/files/2026-02/logo-dimplex.png" alt="Dimplex"></div>
+      <div class="body">
+        <p class="what">Electric fireplaces, heating and air treatment.</p>
+        <a class="go" href="https://www.dimplex.com/en-ca">Discover Dimplex <span aria-hidden="true">→</span></a>
+        <ul class="links">
+          <li><a href="https://www.dimplex.com/en-ca/support/register-your-product"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="t">Register your Dimplex product<small>Activate your warranty</small></span><span class="arr">›</span></a></li>
+          <li><a href="https://www.dimplex.com/en-ca/contact-us"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="t">Customer service<small>Help with your unit</small></span><span class="arr">›</span></a></li>
+          <li><a href="https://www.dimplex.com/en-ca/replacement-parts"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></span><span class="t">Replacement parts<small>Find the right part</small></span><span class="arr">›</span></a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="photo" style="background-image:url(https://www.glendimplexamericas.com/sites/g/files/emiian456/files/2021-06/G04_Cadet_690x510.jpg)"></div>
+      <div class="logo"><img src="https://www.cadetheat.com/sites/g/files/emiian441/files/2021-06/Cadet_logo_Fixed.png" alt="Cadet"></div>
+      <div class="body">
+        <p class="what">Wall, baseboard, garage and outdoor heaters and thermostats.</p>
+        <a class="go" href="https://www.cadetheat.com/en-us">Discover Cadet <span aria-hidden="true">→</span></a>
+        <ul class="links">
+          <li><a href="https://www.cadetheat.com/en-us/register-your-product"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="t">Register your Cadet product<small>Activate your warranty</small></span><span class="arr">›</span></a></li>
+          <li><a href="https://www.cadetheat.com/en-us/support/contact-us"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="t">Customer service<small>Help with your unit</small></span><span class="arr">›</span></a></li>
+          <li><a href="https://www.cadetheat.com/en-us/replacement-parts"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></span><span class="t">Replacement parts<small>Find the right part</small></span><span class="arr">›</span></a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="photo" style="background-image:url(https://www.glendimplexamericas.com/sites/g/files/emiian456/files/2021-06/G04_Convectair_690x510.jpg)"></div>
+      <div class="logo"><img src="convectair-logo.svg" alt="Convectair"></div>
+      <div class="body">
+        <p class="what">Convection heaters and heat pumps made for Canadian winters.</p>
+        <a class="go" href="https://www.convectair.ca/en-ca">Discover Convectair <span aria-hidden="true">→</span></a>
+        <ul class="links">
+          <li><a href="https://www.convectair.ca/en-ca/support/register-your-product"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="t">Register your Convectair product<small>Activate your warranty</small></span><span class="arr">›</span></a></li>
+          <li><a href="https://www.convectair.ca/en-ca/support/contact-us"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="t">Customer service<small>Help with your unit</small></span><span class="arr">›</span></a></li>
+          <li><a href="https://www.convectair.ca/en-ca/support/contact-us"><span class="i"><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></span><span class="t">Replacement parts<small>Find the right part</small></span><span class="arr">›</span></a></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</div>
 </body>
 </html>
