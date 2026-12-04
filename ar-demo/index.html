@@ -379,10 +379,9 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
     <button id="xSize">Size</button><button id="xHeight">Height</button><button id="xRe">Re-place</button><button id="xExit" class="red">Exit</button>
   </div>
 </div>
-<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 /* Android: own WebXR placement. Two taps on the floor along the base of the wall fix the wall line;
    the fireplace is placed flush on that wall, at real size, at the chosen height. No gestures, no scaling. */
 const SIZES = [[42, 20], [50, 21], [60, 21], [74, 21], [100, 21]];
