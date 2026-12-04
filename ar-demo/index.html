@@ -169,7 +169,7 @@
       <label class="switch"><input type="checkbox" id="dimsToggle" checked aria-label="Show measurements on the model"><span class="track"></span></label>
     </div>
 
-    <div class="q">
+    <div class="q" id="placeQ">
       <p class="label">How do you want to place it? <span>required</span></p>
       <div class="opts" role="group" aria-label="Placement">
         <button class="opt" data-place="floor" aria-pressed="false"><b>From the floor</b><small>Most accurate. You choose the height and slide it to the wall.</small></button>
@@ -235,8 +235,10 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
 (function () {
   var mv = document.getElementById('mv');
   var state = { w: 50, h: 21, dims: true, place: null, mount: null };
+  window.ARSTATE = state;
   var cm = function (inch) { return Math.round(inch * 2.54) + ' cm'; };
 
+  window.ARrender = function () { render(); };
   function render() {
     var suffix = (state.place === 'floor' && state.mount !== null) ? '-h' + state.mount : '';
     var src = 'fp-' + state.w + (state.dims ? '-dims' : '') + suffix + '.glb?v=11';
@@ -317,6 +319,7 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
   });
 
   function goAR() {
+    if (window.customARReady && !IS_IOS) { window.startCustomAR(); return; }
     if (mv.canActivateAR) { openGuide(); return; }
     var qr = document.getElementById('qr');
     qr.classList.add('show');
@@ -356,5 +359,173 @@ var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
   render();
 })();
 </script>
+<style>
+  #xo { position:fixed; inset:0; pointer-events:none; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; z-index:50; }
+  #xo.hidden { display:none; }
+  #xo .msg { position:absolute; left:12px; right:12px; top:max(12px, env(safe-area-inset-top)); background:rgba(0,0,0,.62); border-radius:16px; padding:12px 14px; font-size:15px; line-height:1.4; }
+  #xo .msg b { font-size:17px; }
+  #xo .live { position:absolute; left:50%; top:60%; transform:translateX(-50%); background:rgba(0,0,0,.55); padding:6px 12px; border-radius:999px; font-weight:700; }
+  #xo .live.hidden, #xo .tools.hidden, #xo .chip2.hidden { display:none; }
+  #xo .chip2 { position:absolute; left:50%; bottom:calc(max(16px, env(safe-area-inset-bottom)) + 64px); transform:translateX(-50%); background:rgba(0,0,0,.6); padding:7px 14px; border-radius:999px; font-weight:700; font-size:14px; white-space:nowrap; }
+  #xo .tools { position:absolute; left:10px; right:10px; bottom:max(14px, env(safe-area-inset-bottom)); display:flex; gap:6px; pointer-events:auto; }
+  #xo .tools button { flex:1; border:0; border-radius:14px; padding:14px 6px; font-weight:700; font-size:14px; background:rgba(255,255,255,.93); color:#111; font-family:inherit; }
+  #xo .tools button.red { background:#d2232a; color:#fff; }
+</style>
+<div id="xo" class="hidden">
+  <div class="msg" id="xMsg"></div>
+  <div class="live hidden" id="xLive"></div>
+  <div class="chip2 hidden" id="xChip"></div>
+  <div class="tools hidden" id="xTools">
+    <button id="xSize">Size</button><button id="xHeight">Height</button><button id="xRe">Re-place</button><button id="xExit" class="red">Exit</button>
+  </div>
+</div>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+/* Android: own WebXR placement. Two taps on the floor along the base of the wall fix the wall line;
+   the fireplace is placed flush on that wall, at real size, at the chosen height. No gestures, no scaling. */
+const SIZES = [[42, 20], [50, 21], [60, 21], [74, 21], [100, 21]];
+const HEIGHTS = [0, 12, 24, 36, 48, 60];
+const IN = 0.0254;
+const S = window.ARSTATE, $ = id => document.getElementById(id), xo = $('xo');
+const loader = new GLTFLoader();
+const video = document.createElement('video');
+Object.assign(video, { src: 'flame-ultra.mp4', loop: true, muted: true, playsInline: true });
+const vtex = new THREE.VideoTexture(video); vtex.colorSpace = THREE.SRGBColorSpace;
+let renderer, scene, camera, session, hitSource, reticle, line, taps = [], floorY = null, holder = null, model = null, stage = 'aim', modelUrl = '';
+const tmp = new THREE.Vector3();
+
+function msg(h) { $('xMsg').innerHTML = h; }
+function urlFor() { return 'fp-' + S.w + (S.dims ? '-dims' : '') + '-h' + (S.mount || 0) + '.glb?v=11'; }
+function chip() { $('xChip').textContent = S.w + ' in · ' + Math.round(S.w * 2.54) + ' cm wide · real size · ' + (S.mount || 0) + ' in from the floor'; }
+
+function applyFlame(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m && m.name === 'flameA') {
+      m.map = vtex; m.emissiveMap = vtex; m.color.set(0x000000); m.emissive.set(0xffffff); m.emissiveIntensity = 1;
+      m.transparent = false; m.needsUpdate = true;
+    } else if (m && m.name === 'flameB') { o.visible = false; }
+  });
+}
+function loadModel() {
+  const url = urlFor();
+  if (url === modelUrl && model) return Promise.resolve();
+  modelUrl = url;
+  return new Promise((res, rej) => loader.load(url, g => {
+    if (model) holder.remove(model);
+    model = g.scene; applyFlame(model); holder.add(model); res();
+  }, undefined, rej));
+}
+
+async function start() {
+  if (S.mount === null || S.mount === undefined) S.mount = 36;
+  video.play().catch(() => {});
+  try {
+    session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: xo } });
+  } catch (e) { alert('The camera view could not start on this phone.'); return; }
+  xo.classList.remove('hidden');
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+  document.body.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.0));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(0.5, 2, 1); scene.add(dl);
+  reticle = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.08, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+  line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff })); scene.add(line);
+  holder = new THREE.Group(); holder.visible = false; scene.add(holder);
+  await renderer.xr.setSession(session);
+  hitSource = await session.requestHitTestSource({ space: await session.requestReferenceSpace('viewer') });
+  session.addEventListener('select', onTap);
+  session.addEventListener('end', end);
+  reset();
+  loadModel().catch(() => msg('<b>The model could not load.</b> Check the connection and try again.'));
+  renderer.setAnimationLoop(loop);
+}
+function reset() {
+  taps.forEach(t => scene.remove(t)); taps = []; floorY = null; stage = 'aim';
+  holder.visible = false; line.geometry.setFromPoints([]);
+  $('xTools').classList.add('hidden'); $('xChip').classList.add('hidden'); $('xLive').classList.add('hidden');
+  msg('<b>Step 1 · Point at the floor next to the wall</b><br>Move the phone slowly until the white ring appears on the floor.');
+}
+function loop(t, frame) {
+  if (frame && stage !== 'placed') {
+    const hits = frame.getHitTestResults(hitSource);
+    if (hits.length) {
+      reticle.visible = true; reticle.matrix.fromArray(hits[0].getPose(renderer.xr.getReferenceSpace()).transform.matrix);
+      if (stage === 'aim') { stage = 'tap'; msg('<b>Step 2 · Tap where the wall meets the floor</b><br>Put the ring right at the base of the wall, where the LEFT side of the fireplace should go, and tap.'); }
+      if (taps.length === 1) {
+        tmp.setFromMatrixPosition(reticle.matrix);
+        const a = taps[0].position, d = Math.hypot(tmp.x - a.x, tmp.z - a.z);
+        line.geometry.setFromPoints([a.clone(), new THREE.Vector3(tmp.x, a.y, tmp.z)]);
+        $('xLive').classList.remove('hidden'); $('xLive').textContent = (d / IN).toFixed(0) + ' in · ' + Math.round(d * 100) + ' cm';
+      }
+    } else reticle.visible = false;
+  }
+  renderer.render(scene, camera);
+}
+function onTap() {
+  if (stage === 'placed' || !reticle.visible) return;
+  tmp.setFromMatrixPosition(reticle.matrix);
+  if (floorY === null) floorY = tmp.y;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd2232a }));
+  m.position.set(tmp.x, floorY, tmp.z); scene.add(m); taps.push(m);
+  if (taps.length === 1) { msg('<b>Step 3 · Now the right side</b><br>Follow the base of the wall to the right and tap again. The wider apart, the straighter it sits.'); return; }
+  const a = taps[0].position, b = taps[1].position;
+  if (Math.hypot(b.x - a.x, b.z - a.z) < 0.3) { scene.remove(taps.pop()); msg('<b>Too close</b><br>Tap the second point at least 1 ft away from the first, along the same wall.'); return; }
+  place();
+}
+function place() {
+  const a = taps[0].position, b = taps[1].position;
+  const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz);
+  let nx = -dz / L, nz = dx / L;                       // wall normal
+  const cam = new THREE.Vector3(); renderer.xr.getCamera().getWorldPosition(cam);
+  const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+  if ((cam.x - mx) * nx + (cam.z - mz) * nz < 0) { nx = -nx; nz = -nz; }   // face the person
+  holder.position.set(mx, floorY, mz);
+  holder.rotation.set(0, Math.atan2(nx, nz), 0);
+  holder.visible = true; reticle.visible = false; stage = 'placed';
+  line.geometry.setFromPoints([]); $('xLive').classList.add('hidden');
+  taps.forEach(t => { t.visible = false; });
+  $('xTools').classList.remove('hidden'); $('xChip').classList.remove('hidden'); chip();
+  msg('<b>This is the real size</b><br>It can not be stretched or shrunk. Use the buttons to try another size or height.');
+}
+async function changeModel() { chip(); try { await loadModel(); } catch (e) {} if (window.ARrender) window.ARrender(); }
+$('xSize').addEventListener('click', () => { const i = SIZES.findIndex(s => s[0] === S.w); const n = SIZES[(i + 1) % SIZES.length]; S.w = n[0]; S.h = n[1]; changeModel(); });
+$('xHeight').addEventListener('click', () => { const i = HEIGHTS.indexOf(S.mount); S.mount = HEIGHTS[(i + 1) % HEIGHTS.length]; changeModel(); });
+$('xRe').addEventListener('click', reset);
+$('xExit').addEventListener('click', () => { if (session) session.end(); });
+xo.addEventListener('beforexrselect', e => e.preventDefault());
+function end() {
+  renderer.setAnimationLoop(null); renderer.domElement.remove(); renderer.dispose();
+  xo.classList.add('hidden'); video.pause(); model = null; modelUrl = '';
+}
+// desktop check only: ?xrpreview=1 renders the placed model without a camera
+window.__xrPreview = async function () {
+  renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(800, 450); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.body.appendChild(renderer.domElement); renderer.domElement.style.cssText = 'position:fixed;left:0;top:0;z-index:99';
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0xdddddd);
+  camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.01, 50); camera.position.set(0, 1.2, 2.2); camera.lookAt(0, 1.2, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.0));
+  holder = new THREE.Group(); scene.add(holder); S.mount = S.mount || 36; video.play().catch(() => {});
+  await loadModel(); renderer.setAnimationLoop(() => renderer.render(scene, camera)); return 'ok';
+};
+
+(async () => {
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let ok = false;
+  try { ok = !isIOS && !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) {}
+  if (!ok) return;
+  window.customARReady = true; window.startCustomAR = start;
+  // this path always places from the floor: hide the placement question, keep the height question
+  S.place = 'floor'; $('placeQ').classList.add('hidden'); window.ARrender();
+})();
+</script>
+
 </body>
 </html>
