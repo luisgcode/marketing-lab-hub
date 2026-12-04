@@ -169,14 +169,14 @@
       <label class="switch"><input type="checkbox" id="dimsToggle" checked aria-label="Show measurements on the model"><span class="track"></span></label>
     </div>
 
-    <div class="q" id="placeQ">
+    <div class="q hidden" id="placeQ">
       <p class="label">How do you want to place it? <span>required</span></p>
       <div class="opts" role="group" aria-label="Placement">
         <button class="opt" data-place="floor" aria-pressed="false"><b>From the floor</b><small>Most accurate. You choose the height and slide it to the wall.</small></button>
         <button class="opt" data-place="wall" aria-pressed="false"><b>On the wall</b><small>Sticks to the wall. Needs a wall with some texture or detail.</small></button>
       </div>
     </div>
-    <div class="q hidden" id="hq">
+    <div class="q" id="hq">
       <p class="label">Height from the floor to the bottom of the fireplace <span>required</span></p>
       <div class="hrow" role="group" aria-label="Mounting height">
         <button class="hbtn" data-h="0" aria-pressed="false">0"</button>
@@ -234,7 +234,7 @@ var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platfor
 var FLAME_CROP = { su: 1, sv: -1, ou: 0, ov: 1 };
 (function () {
   var mv = document.getElementById('mv');
-  var state = { w: 50, h: 21, dims: true, place: null, mount: null };
+  var state = { w: 50, h: 21, dims: true, place: 'floor', mount: null };
   window.ARSTATE = state;
   var cm = function (inch) { return Math.round(inch * 2.54) + ' cm'; };
 
