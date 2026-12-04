@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Our brands · Redesign mockup · Marketing Lab</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=2" />
+<style>
+  :root { --blue:#0057b8; --red:#d7324f; --ink:#2d2d2d; --muted:#6b6b6b; --line:#e3e3e3; --bg:#f6f6f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; color:var(--ink); background:#fff; }
+  a { color:inherit; }
+  /* site header (simplified) */
+  .site { border-bottom:1px solid var(--line); }
+  .site .in { max-width:1240px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; }
+  .site img { height:34px; }
+  .site nav { display:flex; gap:26px; font-size:14px; font-weight:600; }
+  .site nav a { text-decoration:none; }
+  .site nav a.on { color:var(--blue); }
+  /* slim title bar, same pattern as the three brand sites */
+  .bar { background:var(--blue); color:#fff; }
+  .bar .in { max-width:1240px; margin:0 auto; padding:18px 24px; display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; }
+  .bar h1 { margin:0; font-size:26px; font-weight:700; }
+  .bar .crumb { font-size:13px; opacity:.85; }
+  .bar .crumb a { text-decoration:none; }
+  .intro { max-width:1240px; margin:0 auto; padding:26px 24px 6px; color:var(--muted); font-size:16px; }
+  .intro b { color:var(--ink); }
+  /* three brands side by side */
+  .brands { max-width:1240px; margin:0 auto; padding:18px 24px 56px; display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .brand { padding:8px 28px 10px; border-left:1px solid var(--line); display:flex; flex-direction:column; }
+  .brand:first-child { border-left:0; padding-left:0; }
+  .brand:last-child { padding-right:0; }
+  .logo { height:84px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .logo img { max-height:46px; max-width:220px; }
+  .logo .word { font-size:34px; font-weight:800; letter-spacing:.5px; color:#c8102e; }
+  .what { text-align:center; color:var(--muted); font-size:14px; line-height:1.45; min-height:62px; margin:0 0 16px; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:auto; }
+  .btn { display:flex; flex-direction:column; justify-content:center; min-height:82px; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:var(--bg); text-decoration:none; font-weight:700; font-size:15px; line-height:1.25; transition:border-color .15s, background .15s; }
+  .btn small { font-weight:400; font-size:12px; color:var(--muted); margin-top:4px; }
+  .btn:hover { border-color:var(--blue); background:#fff; }
+  .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btn.primary small { color:#d6e6fa; }
+  .btn:focus-visible { outline:3px solid var(--red); outline-offset:2px; }
+  .help { max-width:1240px; margin:0 auto 48px; padding:0 24px; }
+  .help div { background:var(--bg); border-left:4px solid var(--red); padding:16px 18px; font-size:15px; }
+  @media (max-width:860px) {
+    .brands { grid-template-columns:1fr; gap:28px; }
+    .brand { border-left:0; padding:0; border-top:1px solid var(--line); padding-top:22px; }
+    .brand:first-child { border-top:0; padding-top:0; }
+    .site nav { display:none; }
+  }
+</style>
+</head>
+<body>
+<header class="site"><div class="in">
+  <img src="https://www.glendimplexamericas.com/sites/g/files/emiian456/files/2022-11/GlenDimplex_Americas_ElectBlue_100.25.0.0.png" alt="Glen Dimplex Americas">
+  <nav><a href="#">About us</a><a href="#" class="on">Our brands</a><a href="#">Careers</a><a href="#">News</a><a href="#">Contact</a></nav>
+</div></header>
+
+<section class="bar"><div class="in">
+  <h1>Our brands</h1>
+  <span class="crumb"><a href="#">Home</a> › Our brands</span>
+</div></section>
+
+<p class="intro"><b>Not sure which brand you have?</b> Check the label on your unit, then pick your brand below.</p>
+
+<main class="brands">
+  <article class="brand">
+    <div class="logo"><img src="https://www.dimplex.com/sites/g/files/emiian436/files/2026-02/logo-dimplex.png" alt="Dimplex"></div>
+    <p class="what">Electric fireplaces, heating and air treatment.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://www.dimplex.com/en-ca">Discover Dimplex<small>dimplex.com</small></a>
+      <a class="btn" href="https://www.dimplex.com/en-ca/support/register-your-product">Register your Dimplex product<small>Warranty</small></a>
+      <a class="btn" href="https://www.dimplex.com/en-ca/contact-us">Customer service<small>Help with your unit</small></a>
+      <a class="btn" href="https://www.dimplex.com/en-ca/replacement-parts">Replacement parts<small>Find the right part</small></a>
+    </div>
+  </article>
+  <article class="brand">
+    <div class="logo"><img src="https://www.cadetheat.com/sites/g/files/emiian441/files/2021-06/Cadet_logo_Fixed.png" alt="Cadet"></div>
+    <p class="what">Wall, baseboard, garage and outdoor heaters and thermostats, built in Vancouver, Washington.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://www.cadetheat.com/en-us">Discover Cadet<small>cadetheat.com</small></a>
+      <a class="btn" href="https://www.cadetheat.com/en-us/register-your-product">Register your Cadet product<small>Warranty</small></a>
+      <a class="btn" href="https://www.cadetheat.com/en-us/support/contact-us">Customer service<small>Help with your unit</small></a>
+      <a class="btn" href="https://www.cadetheat.com/en-us/replacement-parts">Replacement parts<small>Find the right part</small></a>
+    </div>
+  </article>
+  <article class="brand">
+    <div class="logo"><span class="word">CONVECTAIR</span></div>
+    <p class="what">Convection heaters and heat pumps designed in Canada for harsh winters.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://www.convectair.ca/en-ca">Discover Convectair<small>convectair.ca</small></a>
+      <a class="btn" href="https://www.convectair.ca/en-ca/support/register-your-product">Register your Convectair product<small>Warranty</small></a>
+      <a class="btn" href="https://www.convectair.ca/en-ca/support/contact-us">Customer service<small>Help with your unit</small></a>
+      <a class="btn" href="https://www.convectair.ca/en-ca/support/contact-us">Replacement parts<small>Find the right part</small></a>
+    </div>
+  </article>
+</main>
+</body>
+</html>
