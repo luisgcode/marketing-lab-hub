@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D product viewer: CAD test</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#07090d;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+  #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,#1b2433 0%,#0b0f16 55%,#05070a 100%);z-index:-1}
+  header{position:fixed;top:0;left:0;right:0;padding:16px 18px;pointer-events:none}
+  header h1{margin:0;font-size:17px;font-weight:650;letter-spacing:.2px}
+  header p{margin:3px 0 0;font-size:12.5px;color:#9fb0c6}
+  #part{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(20,28,40,.85);border:1px solid rgba(120,180,255,.35);
+    padding:8px 14px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
+  #part.on{opacity:1}
+  .panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:rgba(14,19,28,.82);
+    border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px 16px 12px;backdrop-filter:blur(10px);box-sizing:border-box}
+  .row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .row:last-child{margin-bottom:0}
+  .lbl{font-size:11.5px;color:#8a9bb3;text-transform:uppercase;letter-spacing:.8px;width:62px;flex:none}
+  .sw{display:flex;gap:10px}
+  .sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .sw button.on{border-color:#fff}
+  input[type=range]{flex:1;accent-color:#6aa9ff;height:28px}
+  .btns{display:flex;gap:8px;flex:1}
+  .btns button{flex:1;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 6px;font-size:13px;cursor:pointer}
+  .btns button.on{background:#6aa9ff;color:#06101f;border-color:#6aa9ff;font-weight:600}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#9fb0c6}
+  .note{font-size:11px;color:#6f8099;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<canvas id="c"></canvas>
+<div id="load">Loading 3D model… 0%</div>
+<header>
+  <h1>3D product viewer</h1>
+  <p>Drag to rotate · pinch or scroll to zoom · tap a part</p>
+</header>
+<div id="part"></div>
+<div class="panel">
+  <div class="row"><span class="lbl">Color</span>
+    <div class="sw" id="sw">
+      <button data-c="#c9ccd1" data-m="0.85" data-r="0.32" style="background:#c9ccd1" class="on" aria-label="Silver"></button>
+      <button data-c="#4a4e56" data-m="0.8" data-r="0.38" style="background:#4a4e56" aria-label="Graphite"></button>
+      <button data-c="#1d1f23" data-m="0.3" data-r="0.55" style="background:#1d1f23" aria-label="Black"></button>
+      <button data-c="#b87a52" data-m="0.85" data-r="0.3" style="background:#b87a52" aria-label="Copper"></button>
+      <button data-c="#efeae2" data-m="0.05" data-r="0.5" style="background:#efeae2" aria-label="White"></button>
+    </div></div>
+  <div class="row"><span class="lbl">Parts</span><input id="ex" type="range" min="0" max="1" step="0.001" value="0"></div>
+  <div class="row"><span class="lbl">View</span>
+    <div class="btns"><button id="b-closed" class="on">Closed</button><button id="b-open">Exploded</button><button id="b-spin" class="on">Spin</button></div></div>
+  <div class="note">Test with a public CAD file (Framework Laptop 13, CC BY 4.0). A real product would show its own sizes and options here.</div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+controls.minDistance = 0.12; controls.maxDistance = 2.5;
+
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(0.6, 1.2, 0.8); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 4 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x8fbaff, 0.9); rim.position.set(-1, 0.6, -1); scene.add(rim);
+
+// ground glow + shadow catcher
+const ground = new THREE.Mesh(new THREE.CircleGeometry(0.5, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(106,169,255,.35)'); gr.addColorStop(.6, 'rgba(106,169,255,.08)'); gr.addColorStop(1, 'rgba(106,169,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false }));
+glow.rotation.x = -Math.PI / 2; glow.position.y = 0.0005; scene.add(glow);
+
+// materials by part name
+const shell = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, metalness: 0.85, roughness: 0.32 });
+const mats = {
+  shell,
+  keys: new THREE.MeshStandardMaterial({ color: 0x24262b, metalness: 0.1, roughness: 0.6 }),
+  bezel: new THREE.MeshStandardMaterial({ color: 0x111214, metalness: 0.2, roughness: 0.45 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0x0a0c10, metalness: 0, roughness: 0.05, clearcoat: 1 }),
+  logo: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.15 }),
+  card: new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.7, roughness: 0.4 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x3a3d44, metalness: 0.7, roughness: 0.4 }),
+};
+function classify(n) {
+  if (/KEYBOARD/.test(n)) return ['keys', 'Key'];
+  if (/COVER_LOGO/.test(n)) return ['logo', 'Logo'];
+  if (/COVER_A/.test(n)) return ['shell', 'Lid (top cover)'];
+  if (/C_COVER/.test(n)) return ['shell', 'Keyboard deck'];
+  if (/D_COVER/.test(n)) return ['shell', 'Bottom cover'];
+  if (/FRAME/.test(n)) return ['shell', 'Frame'];
+  if (/LENS|LED/.test(n)) return ['glass', 'Lens'];
+  if (/HINGE/.test(n)) return ['dark', 'Hinge'];
+  if (/USBA_CARD/.test(n)) return ['card', 'Expansion card: USB A'];
+  if (/USBC_CARD/.test(n)) return ['card', 'Expansion card: USB C'];
+  if (/HDMI_CARD/.test(n)) return ['card', 'Expansion card: HDMI'];
+  if (/SD_CARD/.test(n)) return ['card', 'Expansion card: SD'];
+  if (/SWITCH/.test(n)) return ['dark', 'Privacy switch'];
+  if (/BRK/.test(n)) return ['dark', 'Bracket'];
+  if (/BEZEL/.test(n)) return ['bezel', 'Display bezel'];
+  return ['dark', n];
+}
+
+const parts = [];
+let size = 0.3;
+const loadEl = document.getElementById('load');
+new GLTFLoader().load('model.glb', gltf => {
+  const root = gltf.scene;
+  const box = new THREE.Box3().setFromObject(root);
+  const center = box.getCenter(new THREE.Vector3());
+  root.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
+  scene.add(root);
+  size = box.getSize(new THREE.Vector3()).length();
+  const mid = new THREE.Vector3(0, (box.max.y - box.min.y) / 2, 0);
+  root.updateMatrixWorld(true);
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const [m, label] = classify(o.parent && o.parent.name && !o.name ? o.parent.name : (o.name || ''));
+    o.material = mats[m]; o.castShadow = true; o.receiveShadow = true;
+    o.userData.label = label;
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    const local = c.clone().sub(root.position);
+    // layered explode: lid up, keys float up, deck middle, bottom down, cards out to the sides
+    let dir = new THREE.Vector3(local.x * 0.6, 0, local.z * 0.6);
+    if (label === 'Lid (top cover)' || label === 'Logo') dir.y = 0.30;
+    else if (label === 'Display bezel' || m === 'glass' || label === 'Privacy switch' || label === 'Bracket') dir.y = 0.22;
+    else if (label === 'Key') { dir.y = 0.14; dir.x = local.x * 0.25; dir.z = local.z * 0.25; }
+    else if (label === 'Keyboard deck') dir.y = 0.06;
+    else if (label === 'Bottom cover') dir.y = -0.12;
+    else if (label.startsWith('Expansion')) { dir = new THREE.Vector3(Math.sign(local.x) * 0.16, 0.0, local.z * 0.4); }
+    parts.push({ o, base: o.position.clone(), dir });
+  });
+  ground.scale.setScalar(size * 1.4); glow.scale.setScalar(size * 1.6);
+  camera.position.set(size * 0.9, size * 0.75, size * 1.15);
+  controls.target.set(0, size * 0.12, 0); controls.update();
+  loadEl.remove();
+}, e => { if (e.total) loadEl.textContent = 'Loading 3D model… ' + Math.round(e.loaded / e.total * 100) + '%'; },
+  err => { loadEl.textContent = 'Could not load the model.'; console.error(err); });
+
+// explode
+const ex = document.getElementById('ex');
+let target = 0, cur = 0;
+ex.oninput = () => { target = +ex.value; setView(); };
+function applyExplode(t) {
+  const e = t * t * (3 - 2 * t);
+  for (const p of parts) p.o.position.copy(p.base).addScaledVector(p.dir, e);
+}
+const bClosed = document.getElementById('b-closed'), bOpen = document.getElementById('b-open'), bSpin = document.getElementById('b-spin');
+function setView() { bClosed.classList.toggle('on', target === 0); bOpen.classList.toggle('on', target === 1); }
+bClosed.onclick = () => { target = 0; ex.value = 0; setView(); };
+bOpen.onclick = () => { target = 1; ex.value = 1; setView(); };
+bSpin.onclick = () => { controls.autoRotate = !controls.autoRotate; bSpin.classList.toggle('on', controls.autoRotate); };
+
+// colors
+document.querySelectorAll('#sw button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#sw button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  shell.color.set(b.dataset.c); shell.metalness = +b.dataset.m; shell.roughness = +b.dataset.r;
+});
+
+// tap a part
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), partEl = document.getElementById('part');
+let down = null, picked = null, hideT;
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(parts.map(p => p.o), false)[0];
+  if (picked) { picked.material = picked.userData.orig; picked = null; }
+  if (!hit) { partEl.classList.remove('on'); return; }
+  picked = hit.object; picked.userData.orig = picked.material;
+  picked.material = picked.material.clone(); picked.material.emissive = new THREE.Color(0x2a6cff); picked.material.emissiveIntensity = 0.55;
+  partEl.textContent = picked.userData.label; partEl.classList.add('on');
+  clearTimeout(hideT); hideT = setTimeout(() => partEl.classList.remove('on'), 3500);
+});
+canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; bSpin.classList.remove('on'); }, { once: true });
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+renderer.setAnimationLoop(() => {
+  cur += (target - cur) * 0.08; if (Math.abs(target - cur) < 1e-4) cur = target;
+  applyExplode(cur);
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
