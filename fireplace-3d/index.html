@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D fireplace viewer (sample data)</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#07090d;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+  #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#2a1d16 0%,#120d0b 50%,#050405 100%);z-index:-1}
+  header{position:fixed;top:0;left:0;right:0;padding:14px 18px;pointer-events:none}
+  header h1{margin:0;font-size:17px;font-weight:650}
+  header p{margin:3px 0 0;font-size:12.5px;color:#c9a98f}
+  #part{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:rgba(30,22,18,.88);border:1px solid rgba(255,170,90,.45);
+    padding:8px 14px;border-radius:12px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;backdrop-filter:blur(6px)}
+  #part small{display:block;color:#e0b48e;font-size:11.5px;margin-top:2px}
+  #part.on{opacity:1}
+  .panel{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:rgba(20,15,13,.84);
+    border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px 14px 10px;backdrop-filter:blur(10px);box-sizing:border-box}
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .lbl{font-size:11px;color:#b39a86;text-transform:uppercase;letter-spacing:.8px;width:54px;flex:none}
+  .opts{display:flex;gap:7px;flex:1;overflow-x:auto;scrollbar-width:none}
+  .opts::-webkit-scrollbar{display:none}
+  .opts button{flex:1 0 auto;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .opts button.on{background:#ff9a4d;color:#1a0d04;border-color:#ff9a4d;font-weight:650}
+  .sw button{flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+  .sw button.on{border-color:#fff;background-clip:padding-box}
+  .fl button{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 4px}
+  .fl img{width:30px;height:22px;object-fit:cover;border-radius:5px}
+  input[type=range]{flex:1;accent-color:#ff9a4d;height:26px}
+  .spec{font-size:11.5px;color:#d7bca6;text-align:center;margin-top:2px}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#c9a98f}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<canvas id="c"></canvas>
+<header>
+  <h1 id="title">Demo Linear 60</h1>
+  <p>Sample data · drag to rotate · pinch to zoom · tap a part</p>
+</header>
+<div id="part"></div>
+<div class="panel">
+  <div class="row"><span class="lbl">Finish</span>
+    <div class="opts sw" id="finish">
+      <button data-c="#141414" data-m="0.35" data-r="0.55" data-n="Matte Black" style="background:#141414" class="on"></button>
+      <button data-c="#c7c9cc" data-m="1" data-r="0.25" data-n="Stainless" style="background:#c7c9cc"></button>
+      <button data-c="#7a5232" data-m="0.9" data-r="0.35" data-n="Bronze" style="background:#7a5232"></button>
+      <button data-c="#efece6" data-m="0" data-r="0.45" data-n="White" style="background:#efece6"></button>
+    </div></div>
+  <div class="row"><span class="lbl">Size</span>
+    <div class="opts" id="size"><button data-w="50">50 in</button><button data-w="60" class="on">60 in</button><button data-w="74">74 in</button></div></div>
+  <div class="row"><span class="lbl">Flame</span>
+    <div class="opts fl" id="flame">
+      <button data-f="ignite" class="on"><img src="../flames/ignite.jpg" alt="">Ignite</button>
+      <button data-f="revillusion"><img src="../flames/revillusion.jpg" alt="">Revillusion</button>
+      <button data-f="optimyst"><img src="../flames/optimyst.jpg" alt="">Optimyst</button>
+      <button data-f="vital"><img src="../flames/vital.jpg" alt="">Vital</button>
+    </div></div>
+  <div class="row"><span class="lbl">Bright</span><input id="br" type="range" min="0.15" max="1.6" step="0.01" value="1"></div>
+  <div class="row"><span class="lbl">Media</span>
+    <div class="opts" id="media"><button data-m="crystal" class="on">Crystals</button><button data-m="logs">Logs</button><button data-m="stones">Stones</button></div></div>
+  <div class="row"><span class="lbl">Parts</span><input id="ex" type="range" min="0" max="1" step="0.001" value="0">
+    <div class="opts" style="flex:0 0 auto"><button id="spin" class="on">Spin</button></div></div>
+  <div class="spec" id="spec"></div>
+</div>
+<div id="load">Loading…</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const IN = 0.0254;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
+controls.minDistance = 0.4; controls.maxDistance = 5;
+controls.minPolarAngle = 0.3; controls.maxPolarAngle = Math.PI / 2 + 0.25;
+
+const key = new THREE.DirectionalLight(0xfff1e6, 1.2); key.position.set(1, 2, 2); key.castShadow = true;
+Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 }); key.shadow.mapSize.set(2048, 2048);
+scene.add(key);
+const fireLight = new THREE.PointLight(0xff8a3d, 1.2, 2.5, 1.6); scene.add(fireLight);
+
+// ground glow
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(255,140,60,.38)'); gr.addColorStop(.6, 'rgba(255,120,40,.08)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+glow.rotation.x = -Math.PI / 2; scene.add(glow);
+const shadowCatch = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.3 }));
+shadowCatch.rotation.x = -Math.PI / 2; shadowCatch.position.y = 0.001; shadowCatch.receiveShadow = true; scene.add(shadowCatch);
+
+// ---------- flame video ----------
+const video = document.createElement('video');
+Object.assign(video, { muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous', preload: 'auto' });
+video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+const flameTex = new THREE.VideoTexture(video); flameTex.colorSpace = THREE.SRGBColorSpace;
+function setFlame(name) { video.src = '../flames/' + name + '.mp4'; video.play().catch(() => {}); }
+addEventListener('pointerdown', () => video.paused && video.play().catch(() => {}));
+
+// ---------- materials ----------
+const M = {
+  trim: new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.35, roughness: 0.55 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, metalness: 0.6, roughness: 0.5 }),
+  reflector: new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.12 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.12, clearcoat: 1, depthWrite: false }),
+  flame: new THREE.MeshBasicMaterial({ map: flameTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
+  tray: new THREE.MeshStandardMaterial({ color: 0x0e0e0e, metalness: 0.5, roughness: 0.6 }),
+  crystal: new THREE.MeshStandardMaterial({ color: 0xd9e6f2, metalness: 0.1, roughness: 0.08, emissive: 0xff7a2a, emissiveIntensity: 0.18, flatShading: true }),
+  log: new THREE.MeshStandardMaterial({ color: 0x3b2618, metalness: 0, roughness: 0.9, emissive: 0xff5a10, emissiveIntensity: 0.12 }),
+  stone: new THREE.MeshStandardMaterial({ color: 0x8d8a85, metalness: 0, roughness: 0.75, emissive: 0xff6a20, emissiveIntensity: 0.08, flatShading: true }),
+  led: new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
+  heater: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.8, roughness: 0.35 }),
+  fan: new THREE.MeshStandardMaterial({ color: 0x777b80, metalness: 0.9, roughness: 0.3 }),
+  pcb: new THREE.MeshStandardMaterial({ color: 0x0f5a33, metalness: 0.2, roughness: 0.5 }),
+  chip: new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.3, roughness: 0.4 }),
+  bracket: new THREE.MeshStandardMaterial({ color: 0x9a9da1, metalness: 0.9, roughness: 0.4 }),
+  remote: new THREE.MeshStandardMaterial({ color: 0x101010, metalness: 0.2, roughness: 0.4 }),
+  btn: new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.2, roughness: 0.5 }),
+};
+const box = (w, h, d, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.castShadow = o.receiveShadow = true; return o; };
+
+// ---------- build the fireplace ----------
+let fp = null; const parts = []; let state = { w: 60, media: 'crystal' };
+const SPECS = { 50: ['DLF50', '1500 W', '5,100 BTU'], 60: ['DLF60', '1500 W', '5,100 BTU'], 74: ['DLF74', '1500 W', '5,100 BTU'] };
+
+function part(label, num, dir, ...objs) {
+  const g = new THREE.Group(); objs.forEach(o => g.add(o));
+  g.userData = { label, num, dir: new THREE.Vector3(...dir) }; parts.push(g); fp.add(g); return g;
+}
+
+function build() {
+  if (fp) { scene.remove(fp); fp.traverse(o => o.geometry && o.geometry.dispose()); }
+  parts.length = 0; fp = new THREE.Group(); scene.add(fp);
+  const W = state.w * IN, H = 0.46, D = 0.16, t = 0.012, band = 0.085;
+  const openH = H - band - t * 2, openW = W - t * 4, y0 = -H / 2 + t;
+
+  // shell
+  const shell = [box(W, H, t, M.steel), box(t, H, D, M.steel), box(t, H, D, M.steel), box(W, t, D, M.steel), box(W, t, D, M.steel)];
+  shell[0].position.z = -D / 2 + t / 2; shell[1].position.x = -W / 2 + t / 2; shell[2].position.x = W / 2 - t / 2;
+  shell[3].position.y = H / 2 - t / 2; shell[4].position.y = -H / 2 + t / 2;
+  part('Firebox shell', '5100-201', [0, 0, -0.18], ...shell);
+
+  const refl = new THREE.Mesh(new THREE.PlaneGeometry(openW, openH), M.reflector); refl.position.set(0, y0 + openH / 2, -D / 2 + t + 0.002);
+  part('Back reflector panel', '5100-305', [0, 0, -0.1], refl);
+
+  const flame = new THREE.Mesh(new THREE.PlaneGeometry(openW * 0.96, openH * 0.82), M.flame);
+  flame.position.set(0, y0 + 0.035 + openH * 0.41, -D / 2 + 0.035); flame.renderOrder = 2;
+  part('Flame engine', '5100-410', [0, 0, -0.03], flame);
+
+  const tray = box(openW, 0.018, D * 0.5, M.tray); tray.position.set(0, y0 + 0.01, D * 0.12);
+  part('Media tray', '5100-512', [0, 0.12, 0.05], tray);
+
+  const led = box(openW * 0.95, 0.006, 0.008, M.led); led.position.set(0, y0 + 0.022, D * 0.36);
+  part('LED ember strip', '5100-618', [0, -0.08, 0.1], led);
+
+  // media
+  const media = new THREE.Group(); const n = Math.round(state.w * 3.2);
+  if (state.media === 'crystal') {
+    const geo = new THREE.IcosahedronGeometry(1, 0); const im = new THREE.InstancedMesh(geo, M.crystal, n * 2);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    for (let i = 0; i < n * 2; i++) { const r = 0.008 + Math.random() * 0.013;
+      p.set((Math.random() - .5) * openW * 0.97, y0 + 0.022 + Math.random() * 0.018, D * 0.12 + (Math.random() - .5) * D * 0.42);
+      q.setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)); s.set(r, r * (0.7 + Math.random() * .6), r);
+      im.setMatrixAt(i, m4.compose(p, q, s)); }
+    im.castShadow = true; media.add(im);
+  } else if (state.media === 'logs') {
+    const count = Math.max(3, Math.round(state.w / 14));
+    for (let i = 0; i < count; i++) { const len = openW / count * (0.9 + Math.random() * .25), r = 0.022 + Math.random() * 0.01;
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, len, 10), M.log); l.castShadow = true;
+      l.rotation.z = Math.PI / 2 + (Math.random() - .5) * 0.15; l.rotation.y = (Math.random() - .5) * 0.5;
+      l.position.set(-openW / 2 + openW / count * (i + .5), y0 + 0.04 + (i % 2) * 0.014, D * 0.12 + (Math.random() - .5) * 0.04); media.add(l); }
+  } else {
+    const geo = new THREE.DodecahedronGeometry(1, 1); const im = new THREE.InstancedMesh(geo, M.stone, n);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { const r = 0.014 + Math.random() * 0.012;
+      p.set((Math.random() - .5) * openW * 0.96, y0 + 0.026 + Math.random() * 0.01, D * 0.12 + (Math.random() - .5) * D * 0.4);
+      q.setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)); s.set(r * 1.3, r * 0.6, r);
+      im.setMatrixAt(i, m4.compose(p, q, s)); }
+    im.castShadow = true; media.add(im);
+  }
+  part(state.media === 'crystal' ? 'Crystal media set' : state.media === 'logs' ? 'Log set' : 'River stone set',
+       state.media === 'crystal' ? '5100-520' : state.media === 'logs' ? '5100-521' : '5100-522', [0, 0.24, 0.08], media);
+
+  // heater module in the top band
+  const hb = box(0.36, band * 0.7, D * 0.8, M.heater); const hy = H / 2 - t - band / 2;
+  hb.position.set(0, hy, -0.005);
+  const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.3, 20), M.fan); fan.rotation.z = Math.PI / 2; fan.position.set(0, hy, -0.01);
+  const grille = []; for (let i = 0; i < 14; i++) { const g = box(0.006, band * 0.5, 0.01, M.heater); g.position.set(-0.17 + i * 0.026, hy, D / 2 - 0.012); grille.push(g); }
+  part('Heater module 1500 W', '5100-702', [0, 0.32, 0], hb, fan, ...grille);
+
+  const pcb = box(0.1, 0.05, 0.004, M.pcb); const chips = [box(0.022, 0.016, 0.006, M.chip), box(0.014, 0.014, 0.006, M.chip), box(0.03, 0.01, 0.006, M.chip)];
+  pcb.position.set(W / 2 - 0.12, hy, -D / 2 + 0.03); chips.forEach((c, i) => c.position.set(W / 2 - 0.15 + i * 0.03, hy + (i % 2 ? 0.01 : -0.008), -D / 2 + 0.034));
+  part('Control board', '5100-815', [0.25, 0.2, -0.05], pcb, ...chips);
+
+  // trim and glass
+  const tw = 0.03, td = 0.014, z = D / 2 + td / 2;
+  const tr = [box(W + tw * 2, tw, td, M.trim), box(W + tw * 2, tw, td, M.trim), box(tw, H, td, M.trim), box(tw, H, td, M.trim)];
+  tr[0].position.set(0, H / 2 + tw / 2, z); tr[1].position.set(0, -H / 2 - tw / 2, z); tr[2].position.set(-W / 2 - tw / 2, 0, z); tr[3].position.set(W / 2 + tw / 2, 0, z);
+  part('Trim frame', '5100-901', [0, 0, 0.2], ...tr);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(W, H), M.glass); glass.position.z = D / 2 + 0.001; glass.renderOrder = 3;
+  part('Front glass panel', '5100-905', [0, 0, 0.34], glass);
+
+  const br = [box(0.05, H * 0.8, 0.012, M.bracket), box(0.05, H * 0.8, 0.012, M.bracket)];
+  br[0].position.set(-W * 0.3, 0, -D / 2 - 0.008); br[1].position.set(W * 0.3, 0, -D / 2 - 0.008);
+  part('Wall brackets', '5100-950', [0, 0, -0.34], ...br);
+
+  const rem = box(0.045, 0.14, 0.014, M.remote); const rb = [];
+  for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 12), M.btn); b.rotation.x = Math.PI / 2; b.position.set((i % 2 ? 0.01 : -0.01), 0.04 - Math.floor(i / 2) * 0.022, 0.008); rb.push(b); }
+  const remote = new THREE.Group(); remote.add(rem, ...rb); remote.position.set(W / 2 + 0.18, -H / 2 + 0.08, 0.05); remote.rotation.y = -0.4;
+  part('Remote control', '5100-990', [0.12, 0.05, 0.1], remote);
+
+  parts.forEach(g => g.userData.base = g.position.clone());
+  fp.position.y = H / 2 + 0.08;
+  fireLight.position.set(0, fp.position.y - 0.05, 0.35);
+  glow.scale.set(W * 1.8, 0.9, 1);
+  const [model, watts, btu] = SPECS[state.w];
+  document.getElementById('title').textContent = 'Demo Linear ' + state.w;
+  document.getElementById('spec').textContent = `Model ${model} · ${state.w} in wide · ${watts} · ${btu} · sample data`;
+  return W;
+}
+
+function frame(W) {
+  const d = Math.max(1.1, W * 1.35);
+  camera.position.set(d * 0.55, 0.55, d); controls.target.set(0, 0.32, 0); controls.update();
+}
+frame(build());
+setFlame('ignite');
+document.getElementById('load').remove();
+
+// ---------- controls ----------
+function group(id, fn) { document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(b.dataset); }); }
+group('finish', d => { M.trim.color.set(d.c); M.trim.metalness = +d.m; M.trim.roughness = +d.r; });
+group('size', d => { state.w = +d.w; frame(build()); });
+group('flame', d => setFlame(d.f));
+group('media', d => { state.media = d.m; build(); });
+let bright = 1;
+const brEl = document.getElementById('br');
+brEl.oninput = () => { bright = +brEl.value; M.flame.color.setScalar(bright);
+  M.crystal.emissiveIntensity = 0.18 * bright; M.log.emissiveIntensity = 0.12 * bright; M.stone.emissiveIntensity = 0.08 * bright;
+  M.led.color.set(0xff7a1a).multiplyScalar(Math.min(1, 0.3 + bright * 0.6)); };
+const ex = document.getElementById('ex'); let target = 0, cur = 0; ex.oninput = () => target = +ex.value;
+const spin = document.getElementById('spin');
+spin.onclick = () => { controls.autoRotate = !controls.autoRotate; spin.classList.toggle('on', controls.autoRotate); };
+canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; spin.classList.remove('on'); }, { once: true });
+
+// tap a part
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), partEl = document.getElementById('part');
+let down, helper, hideT;
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(parts, true).filter(h => h.object.material !== M.glass);
+  if (helper) { scene.remove(helper); helper = null; }
+  if (!hits.length) { partEl.classList.remove('on'); return; }
+  let g = hits[0].object; while (g && !g.userData.label) g = g.parent;
+  helper = new THREE.BoxHelper(g, 0xffa45c); scene.add(helper); helper.userData.g = g;
+  partEl.innerHTML = g.userData.label + '<small>Part # ' + g.userData.num + '</small>'; partEl.classList.add('on');
+  clearTimeout(hideT); hideT = setTimeout(() => { partEl.classList.remove('on'); if (helper) { scene.remove(helper); helper = null; } }, 4000);
+});
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const tt = clock.getElapsedTime();
+  cur += (target - cur) * 0.08; const e = cur * cur * (3 - 2 * cur);
+  for (const g of parts) g.position.copy(g.userData.base).addScaledVector(g.userData.dir, e);
+  fireLight.intensity = bright * (1.1 + Math.sin(tt * 7.3) * 0.12 + Math.sin(tt * 13.1) * 0.08);
+  if (helper) helper.update();
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
