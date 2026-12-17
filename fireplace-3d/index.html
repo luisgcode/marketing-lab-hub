@@ -113,7 +113,18 @@ const video = document.createElement('video');
 Object.assign(video, { muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous', preload: 'auto' });
 video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
 const flameTex = new THREE.VideoTexture(video); flameTex.colorSpace = THREE.SRGBColorSpace;
-function setFlame(name) { video.src = '../flames/' + name + '.mp4'; video.play().catch(() => {}); }
+// the clips were filmed on real units and include their own logs: keep only the flame band
+// [start, height] in video UV (0 = bottom). Revillusion is logs all over, so its 3D media is hidden.
+const CROP = { ignite: [0.38, 0.62], vital: [0.5, 0.5], optimyst: [0, 1], revillusion: null };
+let flameName = 'ignite';
+function setFlame(name) { flameName = name; const c = CROP[name] || [0, 1];
+  flameTex.offset.y = c[0]; flameTex.repeat.y = c[1];
+  video.src = '../flames/' + name + '.mp4'; video.play().catch(() => {}); applyMediaVisibility(); }
+function applyMediaVisibility() {
+  const own = CROP[flameName] === null;
+  parts.forEach(g => { if (/media|Log set|stone set/i.test(g.userData.label)) g.visible = !own; });
+  document.querySelectorAll('#media button').forEach(b => { b.disabled = own; b.style.opacity = own ? .35 : 1; });
+}
 addEventListener('pointerdown', () => video.paused && video.play().catch(() => {}));
 
 // ---------- materials ----------
@@ -254,9 +265,9 @@ document.getElementById('load').remove();
 function group(id, fn) { document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(b.dataset); }); }
 group('finish', d => { M.trim.color.set(d.c); M.trim.metalness = +d.m; M.trim.roughness = +d.r; });
-group('size', d => { state.w = +d.w; frame(build()); });
+group('size', d => { state.w = +d.w; frame(build()); applyMediaVisibility(); });
 group('flame', d => setFlame(d.f));
-group('media', d => { state.media = d.m; build(); });
+group('media', d => { state.media = d.m; build(); applyMediaVisibility(); });
 let bright = 1;
 const brEl = document.getElementById('br');
 brEl.oninput = () => { bright = +brEl.value; M.flame.color.setScalar(bright);
