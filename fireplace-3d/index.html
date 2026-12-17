@@ -6,31 +6,31 @@
 <title>3D fireplace viewer (sample data)</title>
 <meta name="robots" content="noindex">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#07090d;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+  html,body{margin:0;height:100%;overflow:hidden;background:#f4f2ef;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1a17}
   #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-  .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#2a1d16 0%,#120d0b 50%,#050405 100%);z-index:-1}
+  .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f6f4f1 55%,#e9e5df 100%);z-index:-1}
   header{position:fixed;top:0;left:0;right:0;padding:14px 18px;pointer-events:none}
   header h1{margin:0;font-size:17px;font-weight:650}
-  header p{margin:3px 0 0;font-size:12.5px;color:#c9a98f}
-  #part{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:rgba(30,22,18,.88);border:1px solid rgba(255,170,90,.45);
+  header p{margin:3px 0 0;font-size:12.5px;color:#7d6f63}
+  #part{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);border:1px solid rgba(220,120,50,.45);box-shadow:0 6px 20px rgba(0,0,0,.1);
     padding:8px 14px;border-radius:12px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;backdrop-filter:blur(6px)}
-  #part small{display:block;color:#e0b48e;font-size:11.5px;margin-top:2px}
+  #part small{display:block;color:#b0622a;font-size:11.5px;margin-top:2px}
   #part.on{opacity:1}
-  .panel{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:rgba(20,15,13,.84);
-    border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px 14px 10px;backdrop-filter:blur(10px);box-sizing:border-box}
+  .panel{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:rgba(255,255,255,.9);
+    border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.1);border-radius:18px;padding:12px 14px 10px;backdrop-filter:blur(10px);box-sizing:border-box}
   .row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-  .lbl{font-size:11px;color:#b39a86;text-transform:uppercase;letter-spacing:.8px;width:54px;flex:none}
+  .lbl{font-size:11px;color:#8a7a6c;text-transform:uppercase;letter-spacing:.8px;width:54px;flex:none}
   .opts{display:flex;gap:7px;flex:1;overflow-x:auto;scrollbar-width:none}
   .opts::-webkit-scrollbar{display:none}
-  .opts button{flex:1 0 auto;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .opts button{flex:1 0 auto;background:#f2efeb;color:#2a2420;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:7px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
   .opts button.on{background:#ff9a4d;color:#1a0d04;border-color:#ff9a4d;font-weight:650}
-  .sw button{flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
-  .sw button.on{border-color:#fff;background-clip:padding-box}
+  .sw button{flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+  .sw button.on{border-color:#ff9a4d;background-clip:padding-box}
   .fl button{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 4px}
   .fl img{width:30px;height:22px;object-fit:cover;border-radius:5px}
   input[type=range]{flex:1;accent-color:#ff9a4d;height:26px}
-  .spec{font-size:11.5px;color:#d7bca6;text-align:center;margin-top:2px}
-  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#c9a98f}
+  .spec{font-size:11.5px;color:#7d6f63;text-align:center;margin-top:2px}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#7d6f63}
 </style>
 </head>
 <body>
@@ -38,7 +38,7 @@
 <canvas id="c"></canvas>
 <header>
   <h1 id="title">Demo Linear 60</h1>
-  <p>Sample data · drag to rotate · pinch to zoom · tap a part</p>
+  <p>Sample data · drag to turn · pinch to zoom · double tap to reset</p>
 </header>
 <div id="part"></div>
 <div class="panel">
@@ -62,7 +62,7 @@
   <div class="row"><span class="lbl">Media</span>
     <div class="opts" id="media"><button data-m="crystal" class="on">Crystals</button><button data-m="logs">Logs</button><button data-m="stones">Stones</button></div></div>
   <div class="row"><span class="lbl">Parts</span><input id="ex" type="range" min="0" max="1" step="0.001" value="0">
-    <div class="opts" style="flex:0 0 auto"><button id="spin" class="on">Spin</button></div></div>
+    <div class="opts" style="flex:0 0 auto"><button id="spin">Reset view</button></div></div>
   <div class="spec" id="spec"></div>
 </div>
 <div id="load">Loading…</div>
@@ -86,13 +86,13 @@ renderer.shadowMap.enabled = true;
 
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.8;
 
 const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
-controls.minDistance = 0.4; controls.maxDistance = 5;
-controls.minPolarAngle = 0.3; controls.maxPolarAngle = Math.PI / 2 + 0.25;
+controls.enableDamping = true; controls.dampingFactor = 0.1; controls.enablePan = false; controls.rotateSpeed = 0.7;
+controls.minAzimuthAngle = -1.1; controls.maxAzimuthAngle = 1.1;
+controls.minPolarAngle = 1.05; controls.maxPolarAngle = 1.75;
 
 const key = new THREE.DirectionalLight(0xfff1e6, 1.2); key.position.set(1, 2, 2); key.castShadow = true;
 Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 }); key.shadow.mapSize.set(2048, 2048);
@@ -101,11 +101,11 @@ const fireLight = new THREE.PointLight(0xff8a3d, 1.2, 2.5, 1.6); scene.add(fireL
 
 // ground glow
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(255,140,60,.38)'); gr.addColorStop(.6, 'rgba(255,120,40,.08)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+  const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(255,140,60,.22)'); gr.addColorStop(.6, 'rgba(255,120,40,.08)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
 const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
 glow.rotation.x = -Math.PI / 2; scene.add(glow);
-const shadowCatch = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.3 }));
+const shadowCatch = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.18 }));
 shadowCatch.rotation.x = -Math.PI / 2; shadowCatch.position.y = 0.001; shadowCatch.receiveShadow = true; scene.add(shadowCatch);
 
 // ---------- flame video ----------
@@ -238,10 +238,14 @@ function build() {
   return W;
 }
 
+let home = null, homing = 0;
 function frame(W) {
-  const d = Math.max(1.1, W * 1.35);
-  camera.position.set(d * 0.55, 0.55, d); controls.target.set(0, 0.32, 0); controls.update();
+  const d = Math.max(1.15, W * 1.45);
+  controls.minDistance = d * 0.4; controls.maxDistance = d * 1.6;
+  home = { pos: new THREE.Vector3(d * 0.35, 0.42, d * 0.94), tgt: new THREE.Vector3(0, 0.3, 0) };
+  camera.position.copy(home.pos); controls.target.copy(home.tgt); controls.update();
 }
+function goHome() { homing = 1; }
 frame(build());
 setFlame('ignite');
 document.getElementById('load').remove();
@@ -260,8 +264,10 @@ brEl.oninput = () => { bright = +brEl.value; M.flame.color.setScalar(bright);
   M.led.color.set(0xff7a1a).multiplyScalar(Math.min(1, 0.3 + bright * 0.6)); };
 const ex = document.getElementById('ex'); let target = 0, cur = 0; ex.oninput = () => target = +ex.value;
 const spin = document.getElementById('spin');
-spin.onclick = () => { controls.autoRotate = !controls.autoRotate; spin.classList.toggle('on', controls.autoRotate); };
-canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; spin.classList.remove('on'); }, { once: true });
+spin.onclick = goHome;
+let lastTap = 0;
+canvas.addEventListener('pointerdown', () => { homing = 0; });
+canvas.addEventListener('pointerup', () => { const n = performance.now(); if (n - lastTap < 300) goHome(); lastTap = n; });
 
 // tap a part
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), partEl = document.getElementById('part');
@@ -279,7 +285,9 @@ canvas.addEventListener('pointerup', e => {
   clearTimeout(hideT); hideT = setTimeout(() => { partEl.classList.remove('on'); if (helper) { scene.remove(helper); helper = null; } }, 4000);
 });
 
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight;
+  const ph = document.querySelector('.panel').offsetHeight; camera.setViewOffset(innerWidth, innerHeight, 0, ph * 0.42, innerWidth, innerHeight);
+  camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -287,6 +295,8 @@ renderer.setAnimationLoop(() => {
   cur += (target - cur) * 0.08; const e = cur * cur * (3 - 2 * cur);
   for (const g of parts) g.position.copy(g.userData.base).addScaledVector(g.userData.dir, e);
   fireLight.intensity = bright * (1.1 + Math.sin(tt * 7.3) * 0.12 + Math.sin(tt * 13.1) * 0.08);
+  if (homing && home) { camera.position.lerp(home.pos, 0.12); controls.target.lerp(home.tgt, 0.12);
+    if (camera.position.distanceTo(home.pos) < 0.002) homing = 0; }
   if (helper) helper.update();
   controls.update(); renderer.render(scene, camera);
 });
