@@ -6,7 +6,7 @@
 <title>3D fireplace viewer (sample data)</title>
 <meta name="robots" content="noindex">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#f4f2ef;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1a17}
+  html,body{margin:0;height:100%;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;background:#f4f2ef;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1a17}
   #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
   .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f6f4f1 55%,#e9e5df 100%);z-index:-1}
   header{position:fixed;top:0;left:0;right:0;padding:14px 18px;pointer-events:none}
@@ -62,7 +62,7 @@
   <div class="row"><span class="lbl">Media</span>
     <div class="opts" id="media"><button data-m="crystal" class="on">Crystals</button><button data-m="logs">Logs</button><button data-m="stones">Stones</button></div></div>
   <div class="row"><span class="lbl">Parts</span><input id="ex" type="range" min="0" max="1" step="0.001" value="0">
-    <div class="opts" style="flex:0 0 auto"><button id="spin">Reset view</button></div></div>
+    <div class="opts" style="flex:0 0 auto"><button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button><button id="spin">Reset</button></div></div>
   <div class="spec" id="spec"></div>
 </div>
 <div id="load">Loading…</div>
@@ -241,7 +241,7 @@ function build() {
 let home = null, homing = 0;
 function frame(W) {
   const d = Math.max(1.15, W * 1.45);
-  controls.minDistance = d * 0.4; controls.maxDistance = d * 1.6;
+  controls.minDistance = d * 0.3; controls.maxDistance = d * 2.4;
   home = { pos: new THREE.Vector3(d * 0.35, 0.42, d * 0.94), tgt: new THREE.Vector3(0, 0.3, 0) };
   camera.position.copy(home.pos); controls.target.copy(home.tgt); controls.update();
 }
@@ -265,6 +265,15 @@ brEl.oninput = () => { bright = +brEl.value; M.flame.color.setScalar(bright);
 const ex = document.getElementById('ex'); let target = 0, cur = 0; ex.oninput = () => target = +ex.value;
 const spin = document.getElementById('spin');
 spin.onclick = goHome;
+// iOS ignores user-scalable=no: block page zoom so pinch only zooms the 3D
+['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+function zoom(f) { homing = 0; const v = camera.position.clone().sub(controls.target);
+  const len = THREE.MathUtils.clamp(v.length() * f, controls.minDistance, controls.maxDistance);
+  zoomTo = controls.target.clone().add(v.setLength(len)); }
+let zoomTo = null;
+document.getElementById('zin').onclick = () => zoom(0.75);
+document.getElementById('zout').onclick = () => zoom(1.33);
 let lastTap = 0;
 canvas.addEventListener('pointerdown', () => { homing = 0; });
 canvas.addEventListener('pointerup', () => { const n = performance.now(); if (n - lastTap < 300) goHome(); lastTap = n; });
@@ -295,6 +304,7 @@ renderer.setAnimationLoop(() => {
   cur += (target - cur) * 0.08; const e = cur * cur * (3 - 2 * cur);
   for (const g of parts) g.position.copy(g.userData.base).addScaledVector(g.userData.dir, e);
   fireLight.intensity = bright * (1.1 + Math.sin(tt * 7.3) * 0.12 + Math.sin(tt * 13.1) * 0.08);
+  if (zoomTo) { camera.position.lerp(zoomTo, 0.18); if (camera.position.distanceTo(zoomTo) < 0.002) zoomTo = null; }
   if (homing && home) { camera.position.lerp(home.pos, 0.12); controls.target.lerp(home.tgt, 0.12);
     if (camera.position.distanceTo(home.pos) < 0.002) homing = 0; }
   if (helper) helper.update();
